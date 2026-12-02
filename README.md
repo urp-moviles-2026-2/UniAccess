@@ -49,4 +49,4 @@ La exportación Android verifica Metro y Hermes; no genera un APK ni reemplaza l
 
 Desde Inicio, abrir **Asistente IA** (requiere sesión). Implementado con Firebase AI Logic y catálogo de funciones reales de UniAccess. Supabase continúa a cargo de autenticación y reportes.
 
-**Pendiente:** crear/configurar un proyecto Firebase con AI Logic antes de recibir respuestas reales. Ver [configuración y pruebas del lab 7](docs/LAB-07.md). El archivo `.env.example` indica las variables necesarias; `.env` no se sube al repositorio.
+Firebase AI Logic está habilitado en el proyecto `uniaccess-urp` y se verificaron respuestas reales, contexto y rechazo de pagos con tarjeta. La copia local tiene su `.env` configurado. Para otro equipo, ver [configuración y pruebas del lab 7](docs/LAB-07.md). El archivo `.env.example` indica las variables necesarias; `.env` no se sube al repositorio.

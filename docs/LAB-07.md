@@ -2,7 +2,15 @@
 
 Rama `lab-07`, creada desde `lab-06`. Se conserva Supabase para autenticación y reportes. No se integra a `main`.
 
-## Configuración pendiente para respuestas reales
+## Estado verificado — 2 de diciembre de 2026
+
+Se creó el proyecto Firebase `uniaccess-urp` y la app web `UniAccess Expo`. La consola confirma Gemini Developer API habilitada. La configuración pública se guardó en el `.env` local (ignorado por Git), manteniendo la autenticación de Supabase.
+
+Se ejecutó el servicio real `preguntar` con Firebase AI Logic y `gemini-3.5-flash-lite`, sin mocks: respondió las funcionalidades del catálogo, conservó el contexto de “¿Y cómo hago la primera?” y explicó que el pago con tarjeta no está disponible. Las llamadas se completaron sin errores de App Check. Esto verifica el servicio; todavía falta la comprobación visual y captura desde un teléfono del equipo.
+
+Para ejecutar esta copia local, reiniciar Metro con `npx expo start -c`. En otro equipo es necesario configurar su `.env`; no se publica este archivo en GitHub.
+
+## Configuración en otro equipo
 
 1. Crear o abrir un proyecto en https://console.firebase.google.com/ y registrar una app web.
 2. Abrir AI Logic → Comenzar → Gemini Developer API.
@@ -38,6 +46,6 @@ Referencia oficial: https://firebase.google.com/docs/ai-logic/get-started?platfo
 
 ## Entrega del equipo
 
-Pendiente de los integrantes: habilitar Firebase, probar respuestas en el teléfono y capturar la pregunta inicial con la respuesta real. Cada integrante debe aportar sus propios commits; no se atribuyen contribuciones ficticias.
+Pendiente de los integrantes: probar respuestas en el teléfono y capturar la pregunta inicial con la respuesta real. Cada integrante debe aportar sus propios commits; no se atribuyen contribuciones ficticias.
 
 El enunciado pide un sub-issue del hilo #25 con nombres, correos, usuarios GitHub, contribuciones, captura y enlace a `lab-07`. No se creó un sub-issue ni se publicó una captura simulada. Completar esos datos y la evidencia antes de cerrar la entrega.
