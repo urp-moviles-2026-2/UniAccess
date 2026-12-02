@@ -95,6 +95,8 @@ export default function PantallaInicio() {
       </View>
 
       <View style={styles.cuerpo}>
+        <BotonPrincipal texto="Asistente IA" icono="chatbubbles-outline"
+          onPress={() => router.push('/chat')} style={{ marginBottom: spacing.lg }} />
         {ambienteProximo ? (
           <View style={styles.tarjetaProxima}>
             <View style={styles.cabeceraProxima}>

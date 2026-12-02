@@ -45,3 +45,8 @@ npm run check:ios
 ```
 
 La exportación Android verifica Metro y Hermes; no genera un APK ni reemplaza las pruebas en el teléfono. Los tests comprueban esquemas, mensajes de obligatorios, limpieza de texto, resolver + handleSubmit antes del dispatch, reset, cruces, aforo, límite de reservas y acciones del store.
+# LAB-07 — Asistente IA
+
+Desde Inicio, abrir **Asistente IA** (requiere sesión). Implementado con Firebase AI Logic y catálogo de funciones reales de UniAccess. Supabase continúa a cargo de autenticación y reportes.
+
+**Pendiente:** crear/configurar un proyecto Firebase con AI Logic antes de recibir respuestas reales. Ver [configuración y pruebas del lab 7](docs/LAB-07.md). El archivo `.env.example` indica las variables necesarias; `.env` no se sube al repositorio.

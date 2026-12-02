@@ -46,6 +46,7 @@ export default function LayoutRaiz() {
             <Stack.Screen name="catalogo" />
             <Stack.Screen name="contacto" />
             <Stack.Screen name="reportes" />
+            <Stack.Screen name="chat" />
           </Stack>
         </SesionProvider>
       </SafeAreaProvider>

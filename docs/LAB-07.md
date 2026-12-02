@@ -1,0 +1,43 @@
+# LAB-07 — Asistente de UniAccess
+
+Rama `lab-07`, creada desde `lab-06`. Se conserva Supabase para autenticación y reportes. No se integra a `main`.
+
+## Configuración pendiente para respuestas reales
+
+1. Crear o abrir un proyecto en https://console.firebase.google.com/ y registrar una app web.
+2. Abrir AI Logic → Comenzar → Gemini Developer API.
+3. Copiar a `.env` los cuatro valores públicos del `firebaseConfig` indicados en `.env.example`.
+4. Para Expo Go, si App Check está obligatorio para Firebase AI Logic, dejar de aplicarlo para esta prueba de laboratorio. La configuración de producción requiere su protección correspondiente.
+5. Usar `EXPO_PUBLIC_GEMINI_MODEL=gemini-3.5-flash-lite` o un modelo disponible en el proyecto.
+6. Ejecutar `npm ci` y `npx expo start -c`.
+
+No se necesita una clave de Gemini. No publicar `.env`. La configuración de Supabase por sí sola no habilita Firebase AI Logic. Sin configuración Firebase, el chat informa la falta de configuración y el resto de la app sigue disponible.
+
+Referencia oficial: https://firebase.google.com/docs/ai-logic/get-started?platform=web
+
+## Implementación
+
+- `src/ai/funcionalidades.js`: catálogo de seis funcionalidades existentes.
+- `src/lib/firebase.js`: inicialización diferida de una app Firebase con nombre, sin modificar Supabase.
+- `src/services/asistente.js`: único importador de `firebase/ai`, prompt de dominio, últimos diez mensajes válidos, agrupación de turnos tras errores y tiempo límite de 30 segundos.
+- `src/screens/ChatScreen.js`: bienvenida, sugerencias, burbujas, entrada, bloqueo de doble envío, estado y errores recuperables. No persiste conversaciones.
+- `src/app/chat.js`: protección de sesión incluso al abrir la ruta directamente. La pantalla se desmonta al cerrar sesión.
+- Inicio → Asistente IA: acceso a la nueva pantalla.
+
+## Comprobación en teléfono (requiere Firebase configurado)
+
+- Iniciar sesión y abrir Inicio → Asistente IA.
+- Pulsar “¿Qué puedo hacer en esta app?” y comprobar las seis funciones del catálogo.
+- Preguntar “¿y cómo hago la primera?” para verificar contexto.
+- Preguntar “quiero pagar con tarjeta”: debe indicar que no está disponible.
+- Preguntar sobre un tema ajeno: debe limitarse a UniAccess.
+- Comprobar bloqueo de mensajes vacíos y del envío mientras responde.
+- Desconectar Wi-Fi/datos, enviar, comprobar el error y volver a intentar con conexión.
+- Cerrar sesión y abrir `/chat`: debe dirigir a login sin conservar la conversación.
+- Revisar reservas, QR, cancelación y reportes del lab 6.
+
+## Entrega del equipo
+
+Pendiente de los integrantes: habilitar Firebase, probar respuestas en el teléfono y capturar la pregunta inicial con la respuesta real. Cada integrante debe aportar sus propios commits; no se atribuyen contribuciones ficticias.
+
+El enunciado pide un sub-issue del hilo #25 con nombres, correos, usuarios GitHub, contribuciones, captura y enlace a `lab-07`. No se creó un sub-issue ni se publicó una captura simulada. Completar esos datos y la evidencia antes de cerrar la entrega.
