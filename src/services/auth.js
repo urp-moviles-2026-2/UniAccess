@@ -1,6 +1,7 @@
 // src/services/auth.js - Capa de servicio de autenticación con Supabase
-// Es el ÚNICO archivo de la app que importa el cliente de Supabase.
+// Adapta Supabase Auth al modelo de sesión de la app.
 import { supabase } from '../lib/supabase';
+import { crearPerfilSchema } from '../schemas/perfilSchema';
 
 // Modelo de usuario de la app: la UI nunca ve el objeto crudo del proveedor.
 export const aUsuario = (u) => {
@@ -15,23 +16,36 @@ export const aUsuario = (u) => {
     correo: u.email,
     nombre,
     codigo,
-    escuela: u.user_metadata?.escuela || 'Facultad de Ingeniería',
+    facultad: u.user_metadata?.facultad || '',
+    carrera: u.user_metadata?.carrera ?? u.user_metadata?.escuela ?? '',
+    escuela: u.user_metadata?.carrera ?? u.user_metadata?.escuela ?? '',
     ciclo: u.user_metadata?.ciclo || '2026-II',
     iniciales,
   };
 };
 
-export async function registrar({ nombre, correo, clave }) {
+export async function registrar({ nombre, correo, clave, facultad = '', carrera = '' }) {
+  const academicos = crearPerfilSchema(correo).parse({ facultad, carrera });
   const { data, error } = await supabase.auth.signUp({
     email: correo,
     password: clave,
     options: {
-      data: { nombre },
+      data: { nombre, ...academicos, escuela: academicos.carrera },
     },
   });
   if (error) throw error;
   // Con confirmación de correo activa, Supabase crea la cuenta sin iniciar sesión.
   return data.session ? aUsuario(data.user) : null;
+}
+
+export async function actualizarPerfil(datos) {
+  const { data: actual, error: errorUsuario } = await supabase.auth.getUser();
+  if (errorUsuario) throw errorUsuario;
+  if (!actual.user) throw new Error('Se necesita una sesión para actualizar el perfil');
+  const academicos = crearPerfilSchema(actual.user.email).parse(datos);
+  const { data, error } = await supabase.auth.updateUser({ data: { ...academicos, escuela: academicos.carrera } });
+  if (error) throw error;
+  return aUsuario(data.user);
 }
 
 export async function iniciarSesion(correo, clave) {

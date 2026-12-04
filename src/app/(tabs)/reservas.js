@@ -1,7 +1,8 @@
 // src/app/(tabs)/reservas.js
 // Sección Mis reservas: control de reservas activas, historial y cancelaciones
 import React, { useMemo, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
+import { useAlertas } from '../../context/AlertasContext';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -30,6 +31,7 @@ const ORDEN_DESC = (a, b) => (a.fecha === b.fecha ? horaAMinutos(b.horas[0]) - h
 const ORDEN_ASC = (a, b) => (a.fecha === b.fecha ? horaAMinutos(a.horas[0]) - horaAMinutos(b.horas[0]) : a.fecha < b.fecha ? -1 : 1);
 
 export default function PantallaReservas() {
+  const { mostrarAlerta } = useAlertas();
   const dispatch = useDispatch();
   const reservas = useSelector(selectReservas);
   const estadisticas = useSelector(selectEstadisticas);
@@ -48,7 +50,7 @@ export default function PantallaReservas() {
 
   const confirmarCancelacion = (reserva) => {
     const ambiente = obtenerAmbiente(reserva.ambienteId);
-    Alert.alert(
+    mostrarAlerta(
       'Cancelar reserva',
       `¿Seguro que deseas cancelar tu reserva en ${ambiente ? ambiente.nombre : 'este ambiente'}? El bloque quedará libre para otros estudiantes.`,
       [
@@ -58,7 +60,7 @@ export default function PantallaReservas() {
           style: 'destructive',
           onPress: () => {
             dispatch(cancelarReserva({ id: reserva.id, motivo: 'Cancelada por el estudiante' }));
-            Alert.alert('Reserva cancelada', 'Tu reserva fue anulada correctamente.');
+            mostrarAlerta('Reserva cancelada', 'Tu reserva fue anulada correctamente.', undefined, 'exito');
           },
         },
       ],

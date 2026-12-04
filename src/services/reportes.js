@@ -1,5 +1,6 @@
 // src/services/reportes.js - Consumo del recurso protegido con Row Level Security (RLS) en Supabase (LAB-06)
 import { supabase } from '../lib/supabase';
+import { reporteSchema } from '../schemas/reporteSchema';
 
 const aReporte = (r) => ({
   id: r.id,
@@ -31,13 +32,12 @@ export async function getMisReportes() {
  * y es validado por la política RLS 'cada usuario crea sus reportes'.
  */
 export async function crearReporte({ titulo, descripcion, categoria }) {
+  const validos = reporteSchema.parse({ titulo, descripcion, categoria: categoria || 'infraestructura' });
   const { data, error } = await supabase
     .from('reportes')
     .insert([
       {
-        titulo,
-        descripcion,
-        categoria: categoria || 'infraestructura',
+        ...validos,
       },
     ])
     .select()

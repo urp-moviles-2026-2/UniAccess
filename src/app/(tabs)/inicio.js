@@ -1,7 +1,7 @@
 // src/app/(tabs)/inicio.js
 // Sección Inicio: saludo, próxima reserva, accesos por deporte y ambientes destacados
 import React from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Alert } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,6 +22,7 @@ import BotonPrincipal from '../../components/BotonPrincipal';
 import BotonIcono from '../../components/BotonIcono';
 import Aviso from '../../components/Aviso';
 import InsigniaEstado from '../../components/InsigniaEstado';
+import { useAlertas } from '../../context/AlertasContext';
 
 const PASOS = [
   {
@@ -43,6 +44,7 @@ const PASOS = [
 
 export default function PantallaInicio() {
   const { usuario } = useSesion();
+  const { mostrarAlerta } = useAlertas();
   const proximaReserva = useSelector(selectProximaReserva);
   const estadisticas = useSelector(selectEstadisticas);
 
@@ -53,7 +55,7 @@ export default function PantallaInicio() {
   const ambienteProximo = proximaReserva ? obtenerAmbiente(proximaReserva.ambienteId) : null;
 
   const abrirNotificaciones = () => {
-    Alert.alert(
+    mostrarAlerta(
       'Notificaciones',
       estadisticas.activas > 0
         ? `Tienes ${estadisticas.activas} reserva(s) activa(s). Te recordaremos 1 hora antes del inicio.`
@@ -68,7 +70,7 @@ export default function PantallaInicio() {
           <View style={styles.textosEncabezado}>
             <Text style={styles.saludo}>Hola, {primerNombre}</Text>
             <Text style={styles.subSaludo} numberOfLines={1}>
-              {usuario?.escuela} · {usuario?.ciclo}
+              {usuario?.carrera || 'Completa tus datos en Mi perfil'} · {usuario?.ciclo}
             </Text>
           </View>
 

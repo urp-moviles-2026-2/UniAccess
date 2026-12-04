@@ -28,9 +28,10 @@ import ChipSelectField from '../../components/ChipSelectField';
 import BotonPrincipal from '../../components/BotonPrincipal';
 import Aviso from '../../components/Aviso';
 import EstadoVacio from '../../components/EstadoVacio';
-import { mostrarConfirmacion } from '../../utils/alertas';
+import { useAlertas } from '../../context/AlertasContext';
 
 export default function PantallaNuevaReserva() {
+  const { mostrarAlerta } = useAlertas();
   const { ambienteId, fecha, horas } = useLocalSearchParams();
   const dispatch = useDispatch();
   const store = useStore();
@@ -94,11 +95,11 @@ export default function PantallaNuevaReserva() {
     dispatch(accion);
     reset();
     router.back();
-    mostrarConfirmacion(esperaAprobacion ? 'Solicitud registrada' : 'Reserva confirmada',
+    mostrarAlerta(esperaAprobacion ? 'Solicitud registrada' : 'Reserva confirmada',
       `${datos.nombreGrupo}: tu reserva ${accion.payload.codigo} ya aparece en Mis reservas.`, [
         { text: 'Aceptar' },
         { text: 'Ver comprobante', onPress: () => router.push(`/reserva/${accion.payload.id}`) },
-      ]);
+      ], 'exito');
   };
   const enviarFormulario = handleSubmit(confirmar);
 

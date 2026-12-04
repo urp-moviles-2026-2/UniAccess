@@ -11,6 +11,7 @@ import { store } from '../store';
 import { reemplazarTodas } from '../store/reservasSlice';
 import { cargarReservas, suscribirPersistencia } from '../store/persistencia';
 import { SesionProvider } from '../context/SesionContext';
+import { AlertasProvider } from '../context/AlertasContext';
 
 // Se suscribe la persistencia una sola vez fuera del componente
 suscribirPersistencia(store);
@@ -29,6 +30,7 @@ export default function LayoutRaiz() {
     <Provider store={store}>
       <SafeAreaProvider>
         <SesionProvider>
+          <AlertasProvider>
           <StatusBar style="dark" />
           <Stack
             screenOptions={{
@@ -47,7 +49,10 @@ export default function LayoutRaiz() {
             <Stack.Screen name="contacto" />
             <Stack.Screen name="reportes" />
             <Stack.Screen name="chat" />
+            <Stack.Screen name="perfil/editar" />
+            <Stack.Screen name="reporte/nuevo" />
           </Stack>
+          </AlertasProvider>
         </SesionProvider>
       </SafeAreaProvider>
     </Provider>

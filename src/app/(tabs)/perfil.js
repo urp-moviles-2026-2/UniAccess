@@ -1,7 +1,7 @@
 // src/app/(tabs)/perfil.js
 // Sección Perfil: datos del estudiante, estadísticas, preferencias y sesión
 import React, { useState } from 'react';
-import { View, Text, Pressable, Switch, StyleSheet, Alert } from 'react-native';
+import { View, Text, Pressable, Switch, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,9 +16,13 @@ import EncabezadoPantalla from '../../components/EncabezadoPantalla';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion';
 import BotonPrincipal from '../../components/BotonPrincipal';
 import InsigniaEstado from '../../components/InsigniaEstado';
+import PanelActividad from '../../components/PanelActividad';
+import { useAlertas } from '../../context/AlertasContext';
+import { esComunidadURP } from '../../utils/tarifas';
 
 export default function PantallaPerfil() {
   const { usuario } = useSesion();
+  const { mostrarAlerta } = useAlertas();
   const cerrarSesion = useCerrarSesion();
   const estadisticas = useSelector(selectEstadisticas);
 
@@ -26,21 +30,21 @@ export default function PantallaPerfil() {
   const [recordatorios, setRecordatorios] = useState(true);
 
   const verReglamento = () => {
-    Alert.alert(
+    mostrarAlerta(
       'Reglamento del CESPAR',
       REGLAMENTO_CESPAR.map((norma, indice) => `${indice + 1}. ${norma}`).join('\n\n'),
     );
   };
 
   const verHorarios = () => {
-    Alert.alert(
+    mostrarAlerta(
       'Horario de atención',
       HORARIO_ATENCION_CESPAR.map((fila) => `${fila.dia}: ${fila.horario}`).join('\n'),
     );
   };
 
   const confirmarCierre = () => {
-    Alert.alert('Cerrar sesión', '¿Deseas cerrar la sesión en UniAccess URP?', [
+    mostrarAlerta('Cerrar sesión', '¿Deseas cerrar la sesión en UniAccess URP?', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Salir',
@@ -65,19 +69,22 @@ export default function PantallaPerfil() {
           <View style={styles.datosEstudiante}>
             <Text style={styles.nombre}>{usuario?.nombre}</Text>
             <Text style={styles.dato}>Código {usuario?.codigo}</Text>
-            <Text style={styles.dato}>{usuario?.escuela}</Text>
+            <Text style={styles.dato}>{usuario?.facultad || 'Facultad sin especificar'}</Text>
+            <Text style={styles.dato}>{usuario?.carrera || 'Carrera sin especificar'}</Text>
             <Text style={styles.dato}>{usuario?.correo}</Text>
           </View>
         </View>
 
         <View style={styles.filaInsignia}>
-          <InsigniaEstado estado="confirmada" etiqueta="Carnet vigente" />
+          <InsigniaEstado estado="confirmada" etiqueta={esComunidadURP(usuario?.correo) ? 'Comunidad URP' : 'Visitante'} />
           <Text style={styles.semestre}>{usuario?.ciclo}</Text>
         </View>
+        <BotonPrincipal texto="Editar datos académicos" icono="create-outline" variante="fantasma"
+          onPress={() => router.push('/perfil/editar')} />
       </View>
 
       <View style={styles.seccion}>
-        <EncabezadoSeccion titulo="Mi actividad" />
+        <EncabezadoSeccion titulo="Mis reservas" />
         <View style={styles.filaEstadisticas}>
           <View style={[styles.tile, shadows.sm]}>
             <Text style={styles.valorTile}>{estadisticas.activas}</Text>
@@ -93,6 +100,8 @@ export default function PantallaPerfil() {
           </View>
         </View>
       </View>
+
+      <PanelActividad />
 
       <View style={styles.seccion}>
         <EncabezadoSeccion titulo="Preferencias" />
@@ -123,7 +132,7 @@ export default function PantallaPerfil() {
         <View style={[styles.tarjetaOpciones, shadows.sm]}>
           <OpcionLista
             icono="document-text-outline"
-            texto="Mis reportes e incidencias (RLS)"
+            texto="Mis reportes y feedback"
             onPress={() => router.push('/reportes')}
           />
           <OpcionLista

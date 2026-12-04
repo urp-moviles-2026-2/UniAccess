@@ -33,6 +33,7 @@ registerHooks({
 
 const { loginSchema, registroSchema, loginVacio, registroVacio } = require('../src/schemas/authSchema.js');
 const { aUsuario, mensajeDeAuth } = require('../src/services/auth.js');
+const { crearPerfilSchema } = require('../src/schemas/perfilSchema.js');
 const { configureStore } = require('@reduxjs/toolkit');
 const { default: reservasReducer, agregarReserva, reemplazarTodas } = require('../src/store/reservasSlice.js');
 
@@ -65,6 +66,8 @@ test('authSchema: registroSchema valida nombre, contraseña y coincidencia', () 
   // Caso válido
   const valido = registroSchema.safeParse({
     nombre: '  Ana Pérez  ',
+    facultad: 'Facultad de Ingeniería',
+    carrera: 'Ingeniería Informática',
     correo: 'ana@urp.edu.pe',
     clave: 'claveSegura2026',
     confirmarClave: 'claveSegura2026',
@@ -199,9 +202,9 @@ test('registro: requiere sesión real antes de devolver usuario autenticado', as
   const path = require('node:path');
   const codigo = fs.readFileSync(path.join(__dirname, '../src/services/auth.js'), 'utf8')
     .replace(/^import .*;\r?\n/gm, '').replace(/export /g, '');
-  const crearRegistro = (resultado) => new Function('supabase', codigo + '\nreturn registrar;')({
+  const crearRegistro = (resultado) => new Function('supabase', 'crearPerfilSchema', codigo + '\nreturn registrar;')({
     auth: { signUp: async () => resultado },
-  });
+  }, crearPerfilSchema);
   const datos = { nombre: 'Prueba', correo: 'prueba@example.invalid', clave: 'claveDePrueba' };
   const user = { id: 'test-id', email: datos.correo };
   assert.equal(await crearRegistro({ data: { user, session: null }, error: null })(datos), null);

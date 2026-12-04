@@ -31,6 +31,7 @@ export function SesionProvider({ children }) {
       estaLogueado: estado === 'conSesion',
       iniciarSesion: authService.iniciarSesion,
       registrar: authService.registrar,
+      actualizarPerfil: authService.actualizarPerfil,
       cerrarSesion: authService.cerrarSesion,
     }),
     [usuario, estado]

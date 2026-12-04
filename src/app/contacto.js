@@ -1,9 +1,11 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, Text, Switch, StyleSheet } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSesion } from '../context/SesionContext';
+import { useAlertas } from '../context/AlertasContext';
+import { crearFeedback } from '../services/feedback';
 import { contactoSchema, contactoVacio, TIPOS_MENSAJE } from '../schemas/contactoSchema';
 import { colors, fontSize, spacing } from '../theme';
 import FormScreen from '../components/FormScreen';
@@ -14,19 +16,23 @@ import StarRating from '../components/StarRating';
 import EncabezadoPantalla from '../components/EncabezadoPantalla';
 import BotonPrincipal from '../components/BotonPrincipal';
 import Aviso from '../components/Aviso';
-import { mostrarConfirmacion } from '../utils/alertas';
 
 export default function PantallaContacto() {
   const { usuario, cargando } = useSesion();
+  const { mostrarAlerta } = useAlertas();
   const correoRef = useRef(null);
   const celularRef = useRef(null);
   const mensajeRef = useRef(null);
   const enviandoRef = useRef(false);
-  const { control, handleSubmit, reset, trigger, formState: { isSubmitting } } = useForm({
+  const { control, handleSubmit, reset, trigger, setError, formState: { isSubmitting, errors } } = useForm({
     resolver: zodResolver(contactoSchema),
-    defaultValues: contactoVacio,
+    defaultValues: { ...contactoVacio, nombre: usuario?.nombre || '', correo: usuario?.correo || '' },
     mode: 'onBlur', reValidateMode: 'onChange',
   });
+
+  useEffect(() => {
+    if (usuario?.id) reset({ ...contactoVacio, nombre: usuario.nombre, correo: usuario.correo });
+  }, [usuario?.id, usuario?.nombre, usuario?.correo, reset]);
 
   if (cargando) return null;
   if (!usuario) return <Redirect href="/login" />;
@@ -35,11 +41,14 @@ export default function PantallaContacto() {
     if (enviandoRef.current) return;
     enviandoRef.current = true;
     try {
-      // Simulación del LAB-05. No se transmite ni registra información personal.
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      mostrarConfirmacion('¡Gracias por tu mensaje!',
-        `Envío de prueba completado para ${datos.correo}. Cuando habilitemos el servicio, podremos responderte por ese medio.`);
-      reset();
+      await crearFeedback(datos);
+      reset({ ...contactoVacio, nombre: usuario.nombre, correo: usuario.correo });
+      mostrarAlerta('¡Gracias por tu mensaje!', 'Tu feedback quedó guardado. Puedes consultarlo desde Mi perfil.', [
+        { text: 'Seguir aquí', style: 'cancel' },
+        { text: 'Ver mis envíos', onPress: () => router.replace('/reportes?tipo=feedback') },
+      ], 'exito');
+    } catch {
+      setError('root', { message: 'No pudimos guardar tu mensaje. Revisa tu conexión e inténtalo otra vez.' });
     } finally {
       enviandoRef.current = false;
     }
@@ -52,8 +61,9 @@ export default function PantallaContacto() {
       <EncabezadoPantalla titulo="Contacto y feedback" subtitulo="Ayúdanos a mejorar UniAccess"
         mostrarVolver onVolver={() => router.back()} />
       <Aviso tono="info" titulo="Queremos escucharte"
-        texto="Comparte una sugerencia, consulta o problema. Este envío es una demostración y todavía no llega a CESPAR."
+        texto="Comparte una sugerencia, consulta o problema. Encontrarás tus mensajes enviados en Mi perfil."
         style={styles.aviso} />
+      {Boolean(errors.root) && <Aviso tono="error" texto={errors.root.message} style={styles.aviso} />}
       <FormField {...field} name="nombre" label="Nombre completo" placeholder="Tu nombre y apellidos"
         autoCapitalize="words" returnKeyType="next" submitBehavior="submit"
         onSubmitEditing={() => correoRef.current?.focus()} />

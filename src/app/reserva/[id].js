@@ -1,7 +1,7 @@
 // src/app/reserva/[id].js
 // Comprobante de la reserva: código QR de ingreso, detalle y cancelación
 import React from 'react';
-import { View, Text, StyleSheet, Alert } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import QRCode from 'react-native-qrcode-svg';
@@ -23,10 +23,12 @@ import EstadoVacio from '../../components/EstadoVacio';
 import ElementoInfo from '../../components/ElementoInfo';
 import { TIPOS_ACTIVIDAD } from '../../schemas/reservaSchema';
 import { useSesion } from '../../context/SesionContext';
+import { useAlertas } from '../../context/AlertasContext';
 import { etiquetaImporteReserva } from '../../utils/tarifas';
 
 export default function PantallaComprobante() {
   const { usuario } = useSesion();
+  const { mostrarAlerta } = useAlertas();
   const { id } = useLocalSearchParams();
   const dispatch = useDispatch();
   const reserva = useSelector(selectReservaPorId(id));
@@ -62,7 +64,7 @@ export default function PantallaComprobante() {
   ].join(';');
 
   const confirmarCancelacion = () => {
-    Alert.alert(
+    mostrarAlerta(
       'Cancelar reserva',
       `Se anulará el bloque ${rangoHorario(reserva.horas)} del ${formatearFechaLarga(reserva.fecha)}.`,
       [
@@ -72,7 +74,7 @@ export default function PantallaComprobante() {
           style: 'destructive',
           onPress: () => {
             dispatch(cancelarReserva({ id: reserva.id, motivo: 'Cancelada por el estudiante' }));
-            Alert.alert('Reserva cancelada', 'El bloque quedó liberado para otros estudiantes.');
+            mostrarAlerta('Reserva cancelada', 'El bloque quedó liberado para otros estudiantes.', undefined, 'exito');
           },
         },
       ],
@@ -80,7 +82,7 @@ export default function PantallaComprobante() {
   };
 
   const confirmarEliminacion = () => {
-    Alert.alert(
+    mostrarAlerta(
       'Eliminar comprobante',
       '¿Deseas eliminar este registro de tu lista permanentemente?',
       [

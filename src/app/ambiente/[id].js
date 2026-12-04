@@ -1,7 +1,7 @@
 // src/app/ambiente/[id].js
 // Detalle del ambiente: ficha técnica, fecha, horarios disponibles y resumen
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSelector } from 'react-redux';
@@ -14,6 +14,7 @@ import { bloquesDelDia } from '../../utils/disponibilidad';
 import { generarDias, formatearFechaLarga, rangoHorario, hoyISO } from '../../utils/fechas';
 import { requiereAprobacion, estadoEfectivo } from '../../utils/reservas';
 import { useSesion } from '../../context/SesionContext';
+import { useAlertas } from '../../context/AlertasContext';
 import { esComunidadURP, calcularImporte, etiquetaTarifa } from '../../utils/tarifas';
 import ImagenAmbiente from '../../components/ImagenAmbiente';
 import BotonIcono from '../../components/BotonIcono';
@@ -30,6 +31,7 @@ const MAX_BLOQUES_POR_RESERVA = 4;
 
 export default function PantallaAmbiente() {
   const { usuario } = useSesion();
+  const { mostrarAlerta } = useAlertas();
   const { id } = useLocalSearchParams();
   const reservas = useSelector(selectReservas);
 
@@ -84,17 +86,18 @@ export default function PantallaAmbiente() {
   const enMantenimiento = Boolean(ambiente.mantenimiento);
 
   const alternarBloque = (hora) => {
-    setSeleccionados((previos) => {
-      if (previos.includes(hora)) return previos.filter((item) => item !== hora);
-      if (previos.length >= MAX_BLOQUES_POR_RESERVA) {
-        Alert.alert(
-          'Límite de bloques',
-          `Solo puedes reservar hasta ${MAX_BLOQUES_POR_RESERVA} horas seguidas en una misma solicitud.`,
-        );
-        return previos;
-      }
-      return [...previos, hora];
-    });
+    if (seleccionados.includes(hora)) {
+      setSeleccionados((previos) => previos.filter((item) => item !== hora));
+      return;
+    }
+    if (seleccionados.length >= MAX_BLOQUES_POR_RESERVA) {
+      mostrarAlerta(
+        'Límite de bloques',
+        `Solo puedes reservar hasta ${MAX_BLOQUES_POR_RESERVA} horas seguidas en una misma solicitud.`,
+      );
+      return;
+    }
+    setSeleccionados((previos) => [...previos, hora]);
   };
 
   const continuar = () => {

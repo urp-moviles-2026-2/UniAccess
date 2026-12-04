@@ -29,6 +29,8 @@ export default function PantallaRegistro() {
   const [correoPendiente, setCorreoPendiente] = useState('');
 
   const correoRef = useRef(null);
+  const facultadRef = useRef(null);
+  const carreraRef = useRef(null);
   const claveRef = useRef(null);
   const confirmarClaveRef = useRef(null);
 
@@ -47,10 +49,10 @@ export default function PantallaRegistro() {
     reValidateMode: 'onChange',
   });
 
-  const manejarRegistro = async ({ nombre, correo, clave }) => {
+  const manejarRegistro = async ({ nombre, correo, clave, facultad, carrera }) => {
     clearErrors('root');
     try {
-      const usuarioRegistrado = await registrar({ nombre, correo, clave });
+      const usuarioRegistrado = await registrar({ nombre, correo, clave, facultad, carrera });
       reset();
       if (!usuarioRegistrado) {
         setCorreoPendiente(correo);
@@ -130,8 +132,16 @@ export default function PantallaRegistro() {
             autoComplete="email"
             returnKeyType="next"
             submitBehavior="submit"
-            onSubmitEditing={() => claveRef.current?.focus()}
+            onSubmitEditing={() => facultadRef.current?.focus()}
           />
+
+          <FormField ref={facultadRef} control={control} trigger={trigger} name="facultad"
+            label="Facultad" placeholder="Ej. Facultad de Ingeniería" icono="school-outline"
+            maxLength={120} returnKeyType="next" onSubmitEditing={() => carreraRef.current?.focus()}
+            ayuda="Si no perteneces a la URP, este dato es opcional." />
+          <FormField ref={carreraRef} control={control} trigger={trigger} name="carrera"
+            label="Carrera" placeholder="Ej. Ingeniería Informática" maxLength={120}
+            returnKeyType="next" onSubmitEditing={() => claveRef.current?.focus()} />
 
           <FormField
             ref={claveRef}
@@ -191,7 +201,7 @@ export default function PantallaRegistro() {
           <View style={[styles.tarjetaSeguridad, shadows.sm]}>
             <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
             <Text style={styles.textoSeguridad}>
-              Autenticación gestionada con Supabase Auth. Las contraseñas se almacenan mediante cifrado seguro.
+              Confirma tu correo para activar tu cuenta. Podrás actualizar tu facultad y carrera desde Mi perfil.
             </Text>
           </View>
         </ScrollView>

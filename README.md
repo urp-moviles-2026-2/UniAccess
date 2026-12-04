@@ -17,6 +17,8 @@ La copia local está vinculada al proyecto Supabase propio `bflgxwatdicmxvbqjasy
 
 Las reservas son gratuitas para cuentas con dominio exacto `@urp.edu.pe`; las tarifas del catálogo se aplican solo a visitantes. La regla se usa también al guardar y mostrar los comprobantes: [tarifas](docs/tarifas.md). El login incorpora el logo original de la URP como identificación del proyecto universitario.
 
+Mi perfil permite editar Facultad y Carrera y ver el historial privado de incidencias y feedback. Los mensajes de Contacto se guardan en Supabase y las alertas usan el diseño de UniAccess: [perfil, feedback y avisos](docs/perfil-feedback-alertas.md).
+
 Se actualizó desde SDK 57 para coincidir con Expo Go del iPhone utilizado en las pruebas del laboratorio. React, React Native y los módulos de Expo se alinean con las versiones recomendadas por SDK 58. `web.output: 'single'` conserva la versión web como SPA, sin introducir renderizado en servidor.
 
 ## LAB-05
@@ -27,7 +29,7 @@ Se actualizó desde SDK 57 para coincidir con Expo Go del iPhone utilizado en la
 - [Evidencias del iPhone](docs/evidencias/README.md): capturas recibidas y dos casos de envío vacío pendientes.
 - [Preparación de entrega y reflexión](docs/lab-05-entrega.md): incluye las evidencias y datos del equipo pendientes.
 
-La rama `lab-05` parte de `lab-04`; no se integra a `main` como parte del laboratorio. Contacto realiza un envío simulado y no transmite datos a un servidor.
+La rama `lab-05` parte de `lab-04`; no se integra a `main` como parte del laboratorio. En esa versión Contacto realizaba un envío simulado; la versión actual guarda feedback privado en Supabase.
 
 ## LAB-06
 
