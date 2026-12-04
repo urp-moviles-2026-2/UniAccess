@@ -36,13 +36,14 @@ Referencia oficial: https://firebase.google.com/docs/ai-logic/get-started?platfo
 - `src/ai/funcionalidades.js`: catálogo de seis funcionalidades existentes.
 - `src/lib/firebase.js`: inicialización diferida de una app Firebase con nombre, sin modificar Supabase.
 - `src/services/asistente.js`: único importador de `firebase/ai`, prompt de dominio, últimos diez mensajes válidos, agrupación de turnos tras errores y tiempo límite de 30 segundos.
-- `src/screens/ChatScreen.js`: bienvenida, sugerencias, burbujas, entrada, bloqueo de doble envío, estado y errores recuperables. No persiste conversaciones.
+- `src/hooks/useConversacionAsistente.js`: bienvenida de Urpito, conversación en memoria, bloqueo de doble envío, estado y errores recuperables.
+- `src/components/AsistenteFlotante.js`: acceso flotante y chat desplegable de Urpito. `ConversacionAsistente.js` comparte la interfaz con `src/screens/ChatScreen.js`.
 - `src/app/chat.js`: protección de sesión incluso al abrir la ruta directamente. La pantalla se desmonta al cerrar sesión.
-- Inicio → Asistente IA: acceso a la nueva pantalla.
+- Inicio → rostro de Urpito: abre el chat sobre la pantalla, con opción para minimizar sin perder los mensajes. La ruta `/chat` conserva una vista completa protegida.
 
 ## Comprobación en teléfono (requiere Firebase configurado)
 
-- Iniciar sesión y abrir Inicio → Asistente IA.
+- Iniciar sesión y tocar el rostro de Urpito en la esquina inferior derecha de Inicio.
 - Pulsar “¿Qué puedo hacer en esta app?” y comprobar las seis funciones del catálogo.
 - Preguntar “¿y cómo hago la primera?” para verificar contexto.
 - Preguntar “quiero pagar con tarjeta”: debe indicar que no está disponible.

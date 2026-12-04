@@ -55,6 +55,6 @@ npm run check:ios
 La exportación Android verifica Metro y Hermes; no genera un APK ni reemplaza las pruebas en el teléfono. Los tests comprueban esquemas, mensajes de obligatorios, limpieza de texto, resolver + handleSubmit antes del dispatch, reset, cruces, aforo, límite de reservas y acciones del store.
 # LAB-07 — Asistente IA
 
-Desde Inicio, abrir **Asistente IA** (requiere sesión). Implementado con Firebase AI Logic y catálogo de funciones reales de UniAccess. Supabase continúa a cargo de autenticación y reportes.
+Desde Inicio, tocar el rostro flotante de **Urpito**, encima de la barra inferior, para abrir el chat (requiere sesión). Se puede minimizar y reabrir conservando la conversación mientras se mantiene la pantalla. Implementado con Firebase AI Logic y catálogo de funciones reales de UniAccess. Supabase continúa a cargo de autenticación y reportes. Ver [chat de Urpito](docs/urpito-chat.md).
 
 Firebase AI Logic está habilitado en el proyecto `uniaccess-urp` y se verificaron respuestas reales, contexto y rechazo de pagos con tarjeta. La copia local tiene su `.env` configurado. Para otro equipo, ver [configuración y pruebas del lab 7](docs/LAB-07.md). El archivo `.env.example` indica las variables necesarias; `.env` no se sube al repositorio.

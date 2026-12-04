@@ -32,6 +32,7 @@ test('asistente: transmite el catálogo real y conserva el contexto con roles v�
   ]);
   assert.equal(resultado, 'Puedes explorar los ambientes.');
   assert.match(llamadas[0].systemInstruction, /Nunca inventes/);
+  assert.match(llamadas[0].systemInstruction, /Eres Urpito/);
   assert.match(llamadas[0].systemInstruction, /Ver comprobante QR/);
   assert.deepEqual(llamadas[1].contents.map((m) => m.role), ['user', 'model', 'user']);
   assert.equal(llamadas[1].contents[0].parts[0].text, '¿Qué puedo hacer?');

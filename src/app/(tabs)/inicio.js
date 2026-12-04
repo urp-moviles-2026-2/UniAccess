@@ -23,6 +23,7 @@ import BotonIcono from '../../components/BotonIcono';
 import Aviso from '../../components/Aviso';
 import InsigniaEstado from '../../components/InsigniaEstado';
 import { useAlertas } from '../../context/AlertasContext';
+import AsistenteFlotante from '../../components/AsistenteFlotante';
 
 const PASOS = [
   {
@@ -64,6 +65,7 @@ export default function PantallaInicio() {
   };
 
   return (
+    <View style={styles.pantalla}>
     <ContenedorPantalla edges={['top']} contentContainerStyle={styles.contenido}>
       <View style={styles.encabezado}>
         <View style={styles.filaEncabezado}>
@@ -98,8 +100,6 @@ export default function PantallaInicio() {
       </View>
 
       <View style={styles.cuerpo}>
-        <BotonPrincipal texto="Asistente IA" icono="chatbubbles-outline"
-          onPress={() => router.push('/chat')} style={{ marginBottom: spacing.lg }} />
         {ambienteProximo ? (
           <View style={styles.tarjetaProxima}>
             <View style={styles.cabeceraProxima}>
@@ -229,13 +229,16 @@ export default function PantallaInicio() {
         </View>
       </View>
     </ContenedorPantalla>
+      <AsistenteFlotante key={usuario?.id || usuario?.correo} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  pantalla: { flex: 1 },
   contenido: {
     padding: 0,
-    paddingBottom: spacing.xxl,
+    paddingBottom: 104,
   },
   encabezado: {
     backgroundColor: colors.surface,
