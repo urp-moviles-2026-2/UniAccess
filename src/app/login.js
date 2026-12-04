@@ -72,9 +72,6 @@ export default function PantallaLogin() {
                 accessibilityLabel="Universidad Ricardo Palma" style={styles.imagenLogo} />
             </View>
             <Text style={styles.titulo}>UniAccess URP</Text>
-            <Text style={styles.subtitulo}>
-              Reserva ambientes del CESPAR. Gratis para la comunidad URP y con tarifa para visitantes.
-            </Text>
           </View>
 
           {Boolean(errors.root) && (
@@ -135,17 +132,13 @@ export default function PantallaLogin() {
             </Pressable>
           </View>
 
-          <Text style={styles.avisoCuenta}>
-            Usa una cuenta registrada en UniAccess. Si acabas de registrarte, confirma primero tu correo.
-          </Text>
-
           <View style={[styles.tarjetaInfo, shadows.sm]}>
             <View style={styles.filaInfo}>
               <Ionicons name="shield-checkmark" size={18} color={colors.primary} />
               <Text style={styles.tituloInfo}>Acceso seguro URP</Text>
             </View>
             <Text style={styles.textoInfo}>
-              Inicia sesión con el correo registrado en UniAccess. Tu correo @urp.edu.pe identifica el beneficio de reserva gratuita.
+              Inicia sesión y verifica tu correo URP para acceder a los beneficios de la comunidad universitaria.
             </Text>
           </View>
         </ScrollView>
@@ -190,14 +183,6 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     color: colors.text,
   },
-  subtitulo: {
-    fontSize: fontSize.sm,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.xs,
-    lineHeight: 20,
-    paddingHorizontal: spacing.md,
-  },
   aviso: {
     marginBottom: spacing.lg,
   },
@@ -222,13 +207,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     fontWeight: fontWeight.bold,
     color: colors.primary,
-  },
-  avisoCuenta: {
-    fontSize: fontSize.xs,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    lineHeight: 18,
   },
   tarjetaInfo: {
     backgroundColor: colors.surface,
