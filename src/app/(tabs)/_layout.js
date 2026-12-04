@@ -1,6 +1,8 @@
 // src/app/(tabs)/_layout.js
 // Navegación inferior principal: Inicio, Explorar, Mis reservas y Perfil
 import React from 'react';
+import { useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -12,6 +14,10 @@ import { selectReservasActivas } from '../../store/reservasSlice';
 
 export default function LayoutTabs() {
   const { usuario, cargando } = useSesion();
+  const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+  const espacioInferior = Math.max(insets.bottom, 12);
+  const altoContenido = 68 + Math.ceil(Math.max(0, fontScale - 1) * 20);
   const reservasActivas = useSelector(selectReservasActivas).length;
 
   if (cargando) return null;
@@ -21,16 +27,26 @@ export default function LayoutTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarActiveTintColor: colors.primaryDark,
+        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarLabelPosition: 'below-icon',
+        tabBarAllowFontScaling: true,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          paddingTop: 6,
+          height: altoContenido + espacioInferior,
+          paddingTop: 8,
+          paddingBottom: espacioInferior,
         },
+        tabBarItemStyle: { paddingVertical: 4 },
+        tabBarIconStyle: { height: 26, marginBottom: 2 },
         tabBarLabelStyle: {
-          fontSize: fontSize.xs,
+          fontSize: 12,
+          lineHeight: 18,
+          includeFontPadding: false,
+          textAlignVertical: 'center',
           fontWeight: fontWeight.semibold,
         },
       }}
@@ -57,6 +73,7 @@ export default function LayoutTabs() {
         name="reservas"
         options={{
           title: 'Mis reservas',
+          tabBarLabel: 'Reservas',
           tabBarBadge: reservasActivas > 0 ? reservasActivas : undefined,
           tabBarBadgeStyle: {
             backgroundColor: colors.primary,

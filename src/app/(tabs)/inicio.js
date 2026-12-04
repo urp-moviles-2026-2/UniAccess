@@ -1,465 +1,197 @@
-// src/app/(tabs)/inicio.js
-// Sección Inicio: saludo, próxima reserva, accesos por deporte y ambientes destacados
 import React from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { useSelector } from 'react-redux';
+import { nanoid } from '@reduxjs/toolkit';
 import { Ionicons } from '@expo/vector-icons';
-
-import { colors, fontSize, fontWeight, radius, spacing, shadows } from '../../theme';
+import { colors, fontSize, fontWeight, radius, spacing } from '../../theme';
 import { useSesion } from '../../context/SesionContext';
+import { useAlertas } from '../../context/AlertasContext';
 import { selectProximaReserva, selectEstadisticas } from '../../store/reservasSlice';
-import { AMBIENTES, CATEGORIAS, obtenerAmbiente, contarAmbientesPorCategoria } from '../../data/ambientes';
+import { AMBIENTES, CATEGORIAS, obtenerAmbiente } from '../../data/ambientes';
 import { HORARIO_ATENCION_CESPAR } from '../../data/usuario';
 import { estadoAmbiente } from '../../utils/disponibilidad';
 import { formatearFechaCorta, rangoHorario } from '../../utils/fechas';
 import { estadoEfectivo } from '../../utils/reservas';
 import { esComunidadURP, etiquetaTarifa } from '../../utils/tarifas';
 import ContenedorPantalla from '../../components/ContenedorPantalla';
-import EncabezadoSeccion from '../../components/EncabezadoSeccion';
 import TarjetaDestacada from '../../components/TarjetaDestacada';
-import BotonPrincipal from '../../components/BotonPrincipal';
 import BotonIcono from '../../components/BotonIcono';
-import Aviso from '../../components/Aviso';
 import InsigniaEstado from '../../components/InsigniaEstado';
-import { useAlertas } from '../../context/AlertasContext';
 import AsistenteFlotante from '../../components/AsistenteFlotante';
 
+const NOMBRES_DEPORTES = {
+  'futbol-grass': 'Grass', 'futbol-losa': 'Futsal', basquet: 'Básquet', voley: 'Vóley', multideporte: 'Multiuso',
+};
 const PASOS = [
-  {
-    icono: 'search-outline',
-    titulo: 'Elige tu ambiente',
-    texto: 'Canchas de grass, losa, básquet o vóley del CESPAR.',
-  },
-  {
-    icono: 'time-outline',
-    titulo: 'Selecciona el horario',
-    texto: 'Marca uno o más bloques de una hora según disponibilidad.',
-  },
-  {
-    icono: 'qr-code-outline',
-    titulo: 'Presenta tu QR',
-    texto: 'Muéstralo en la entrada del ambiente junto a tu carnet URP.',
-  },
+  'Elige una cancha en Explorar y abre su detalle.',
+  'Selecciona la fecha y los bloques disponibles. Completa los datos para confirmar tu reserva.',
+  'Abre el comprobante en Mis reservas y presenta tu QR al ingresar.',
 ];
+
+function abrirExplorar(categoria = 'todos') {
+  router.push({ pathname: '/explorar', params: { categoria, reiniciar: nanoid() } });
+}
 
 export default function PantallaInicio() {
   const { usuario } = useSesion();
   const { mostrarAlerta } = useAlertas();
+  const { width, fontScale } = useWindowDimensions();
   const proximaReserva = useSelector(selectProximaReserva);
   const estadisticas = useSelector(selectEstadisticas);
-
-  const conteos = contarAmbientesPorCategoria();
-  const categoriasVisibles = CATEGORIAS.filter((categoria) => categoria.id !== 'todos');
-  const destacados = AMBIENTES.filter((ambiente) => ambiente.destacado);
-  const primerNombre = usuario ? usuario.nombre.split(' ')[0] : 'estudiante';
   const ambienteProximo = proximaReserva ? obtenerAmbiente(proximaReserva.ambienteId) : null;
+  const categorias = CATEGORIAS.filter((categoria) => categoria.id !== 'todos');
+  const destacados = AMBIENTES.filter((ambiente) => ambiente.destacado);
+  const primerNombre = usuario?.nombre?.trim().split(/\s+/)[0] || 'estudiante';
+  const gratuita = esComunidadURP(usuario?.correo);
+  const categoriasAmplias = width < 350 || fontScale > 1.2;
 
-  const abrirNotificaciones = () => {
-    mostrarAlerta(
-      'Notificaciones',
-      estadisticas.activas > 0
-        ? `Tienes ${estadisticas.activas} reserva(s) activa(s). Te recordaremos 1 hora antes del inicio.`
-        : 'No tienes avisos pendientes. Tus confirmaciones aparecerán aquí.',
-    );
-  };
+  const abrirNotificaciones = () => mostrarAlerta('Tus reservas', estadisticas.activas > 0
+    ? `Tienes ${estadisticas.activas} reserva(s) activa(s). Consulta sus detalles y comprobantes en Mis reservas.`
+    : 'Todavía no tienes reservas activas. Elige una cancha para organizar tu próximo partido.');
 
   return (
     <View style={styles.pantalla}>
-    <ContenedorPantalla edges={['top']} contentContainerStyle={styles.contenido}>
-      <View style={styles.encabezado}>
-        <View style={styles.filaEncabezado}>
+      <ContenedorPantalla edges={['top']} contentContainerStyle={styles.contenido}>
+        <View style={styles.encabezado}>
           <View style={styles.textosEncabezado}>
+            <Text style={styles.marca}>UNIACCESS URP</Text>
             <Text style={styles.saludo}>Hola, {primerNombre}</Text>
-            <Text style={styles.subSaludo} numberOfLines={1}>
-              {usuario?.carrera || 'Completa tus datos en Mi perfil'} · {usuario?.ciclo}
-            </Text>
           </View>
+          <BotonIcono icono="notifications-outline" onPress={abrirNotificaciones}
+            insignia={estadisticas.activas} accessibilityLabel="Notificaciones" style={styles.botonEncabezado} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Ver mi perfil" hitSlop={6}
+            onPress={() => router.push('/perfil')} style={({ pressed }) => [styles.avatar, pressed && styles.presionado]}>
+            <Text style={styles.textoAvatar}>{usuario?.iniciales}</Text>
+          </Pressable>
+        </View>
 
-          <View style={styles.accionesEncabezado}>
-            <BotonIcono
-              icono="notifications-outline"
-              onPress={abrirNotificaciones}
-              insignia={estadisticas.activas}
-              accessibilityLabel="Notificaciones"
-            />
-            <View style={styles.avatar}>
-              <Text style={styles.textoAvatar}>{usuario?.iniciales}</Text>
-            </View>
+        <View style={styles.principal}>
+          <Text accessibilityRole="header" style={styles.titulo}>Reserva tu{'\n'}próxima cancha.</Text>
+          <Text style={styles.descripcion}>Elige dónde y cuándo jugar con tu equipo.</Text>
+          <Pressable accessibilityRole="button" onPress={() => abrirExplorar()}
+            style={({ pressed }) => [styles.reservar, pressed && styles.reservarPresionado]}>
+            <Text style={styles.textoReservar}>Reservar una cancha</Text>
+            <Ionicons name="arrow-forward" size={22} color={colors.textInverted} />
+          </Pressable>
+          <View style={styles.beneficio}>
+            <Ionicons name={gratuita ? 'shield-checkmark-outline' : 'information-circle-outline'} size={16} color={colors.primary} />
+            <Text style={styles.textoBeneficio}>{gratuita ? 'Reservas gratis con tu correo URP.' : 'Consulta la tarifa por hora de cada cancha.'}</Text>
           </View>
         </View>
 
-        <Pressable
-          onPress={() => router.push('/explorar')}
-          accessibilityRole="search"
-          style={({ pressed }) => [styles.buscador, pressed && styles.buscadorPresionado]}
-        >
-          <Ionicons name="search" size={18} color={colors.textMuted} />
-          <Text style={styles.textoBuscador}>Buscar cancha, losa, básquet, vóley...</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.cuerpo}>
-        {ambienteProximo ? (
-          <View style={styles.tarjetaProxima}>
-            <View style={styles.cabeceraProxima}>
-              <View style={styles.etiquetaProxima}>
-                <Ionicons name="alarm-outline" size={13} color={colors.primaryDark} />
-                <Text style={styles.textoEtiquetaProxima}>Tu próxima reserva</Text>
-              </View>
-              <InsigniaEstado estado={estadoEfectivo(proximaReserva)} />
+        {ambienteProximo && <View style={styles.proxima}>
+          <View style={styles.cabeceraProxima}>
+            <Text style={styles.etiquetaProxima}>Tu próxima reserva</Text>
+            <InsigniaEstado estado={estadoEfectivo(proximaReserva)} />
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Ver reserva en ${ambienteProximo.nombre}`}
+            onPress={() => router.push(`/reserva/${proximaReserva.id}`)}
+            style={({ pressed }) => [styles.filaProxima, pressed && styles.presionado]}>
+            <View style={styles.datosProxima}>
+              <Text style={styles.nombreProxima} numberOfLines={2}>{ambienteProximo.nombre}</Text>
+              <Text style={styles.fechaProxima}>{formatearFechaCorta(proximaReserva.fecha)} · {rangoHorario(proximaReserva.horas)}</Text>
             </View>
+            <View style={styles.accesoQR}>
+              <Ionicons name="qr-code-outline" size={24} color={colors.primaryDark} />
+              <Text style={styles.textoQR}>{estadoEfectivo(proximaReserva) === 'pendiente' ? 'Ver reserva' : 'Ver QR'}</Text>
+            </View>
+          </Pressable>
+        </View>}
 
-            <Text style={styles.nombreProxima}>{ambienteProximo.nombre}</Text>
-            <Text style={styles.detalleProxima}>
-              {formatearFechaCorta(proximaReserva.fecha)} · {rangoHorario(proximaReserva.horas)}
-            </Text>
-            <Text style={styles.codigoProxima}>Código {proximaReserva.codigo}</Text>
-
-            <BotonPrincipal
-              texto="Ver comprobante QR"
-              icono="qr-code-outline"
-              variante="borde"
-              tamano="sm"
-              onPress={() => router.push(`/reserva/${proximaReserva.id}`)}
-              style={styles.botonProxima}
-            />
-          </View>
-        ) : (
-          <View style={styles.bloqueVacio}>
-            <Aviso
-              tono="info"
-              titulo="Aún no tienes reservas activas"
-              texto="Reserva tu primera cancha en menos de un minuto y presenta el QR al ingresar."
-            />
-            <BotonPrincipal
-              texto="Reservar ahora"
-              icono="add-circle-outline"
-              onPress={() => router.push('/explorar')}
-              style={styles.botonVacio}
-            />
-          </View>
-        )}
-
-        <View style={styles.seccion}>
-          <EncabezadoSeccion
-            titulo="Explora por deporte"
-            subtitulo="Ambientes administrados por el CESPAR"
-          />
-          <View style={styles.cuadriculaCategorias}>
-            {categoriasVisibles.map((categoria) => (
-              <Pressable
-                key={categoria.id}
-                onPress={() => router.push(`/explorar?categoria=${categoria.id}`)}
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.tileCategoria, shadows.sm, pressed && styles.tilePresionado]}
-              >
-                <View style={styles.iconoTile}>
-                  <Ionicons name={categoria.icono} size={20} color={colors.primary} />
-                </View>
-                <Text style={styles.nombreTile} numberOfLines={1}>
-                  {categoria.etiqueta}
-                </Text>
-                <Text style={styles.conteoTile}>
-                  {conteos[categoria.id]} {conteos[categoria.id] === 1 ? 'ambiente' : 'ambientes'}
-                </Text>
-              </Pressable>
-            ))}
+        <View style={styles.seccionDeportes}>
+          <Text accessibilityRole="header" style={styles.tituloSeccion}>¿Qué jugamos?</Text>
+          <View style={styles.deportes}>
+            {categorias.map((categoria) => <Pressable key={categoria.id} accessibilityRole="button"
+              accessibilityLabel={`Ver canchas de ${categoria.etiqueta}`}
+              onPress={() => abrirExplorar(categoria.id)}
+              style={({ pressed }) => [styles.deporte, categoriasAmplias && styles.deporteAmplio, pressed && styles.presionado]}>
+              <View style={styles.iconoDeporte}><Ionicons name={categoria.icono} size={22} color={colors.primaryDark} /></View>
+              <Text style={styles.nombreDeporte}>{NOMBRES_DEPORTES[categoria.id] || categoria.etiqueta}</Text>
+            </Pressable>)}
           </View>
         </View>
 
-        <View style={styles.seccion}>
-          <EncabezadoSeccion
-            titulo="Ambientes destacados"
-            accionTexto="Ver todos"
-            onAccion={() => router.push('/explorar')}
-          />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.carrusel}
-          >
-            {destacados.map((ambiente) => (
-              <TarjetaDestacada
-                key={ambiente.id}
-                titulo={ambiente.nombre}
-                categoria={ambiente.deporte}
-                ubicacion={ambiente.ubicacion}
-                urlImagen={ambiente.imagen}
-                estado={estadoAmbiente(ambiente)}
-                precio={etiquetaTarifa(ambiente.tarifaPorHora, usuario?.correo)}
-                unidadPrecio={esComunidadURP(usuario?.correo) ? '' : ' / hora'}
-                onPress={() => router.push(`/ambiente/${ambiente.id}`)}
-                style={styles.tarjetaCarrusel}
-              />
-            ))}
+        <View style={styles.destacados}>
+          <View style={styles.cabeceraDestacados}>
+            <Text accessibilityRole="header" style={styles.tituloDestacados}>Ambientes destacados</Text>
+            <Pressable accessibilityRole="button" onPress={() => abrirExplorar()}
+              style={({ pressed }) => [styles.verTodos, pressed && styles.presionado]}>
+              <Text style={styles.textoVerTodos}>Ver todos</Text>
+              <Ionicons name="chevron-forward" size={16} color={colors.primaryDark} />
+            </Pressable>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carrusel}>
+            {destacados.map((ambiente) => <TarjetaDestacada key={ambiente.id} titulo={ambiente.nombre}
+              categoria={ambiente.deporte} ubicacion={ambiente.ubicacion} urlImagen={ambiente.imagen}
+              estado={estadoAmbiente(ambiente)} precio={etiquetaTarifa(ambiente.tarifaPorHora, usuario?.correo)}
+              unidadPrecio={gratuita ? '' : ' / hora'} onPress={() => router.push(`/ambiente/${ambiente.id}`)} />)}
           </ScrollView>
         </View>
 
-        <View style={styles.seccion}>
-          <EncabezadoSeccion titulo="¿Cómo funciona?" />
-          {PASOS.map((paso, indice) => (
-            <View key={paso.titulo} style={styles.filaPaso}>
-              <View style={styles.numeroPaso}>
-                <Ionicons name={paso.icono} size={17} color={colors.primary} />
-              </View>
-              <View style={styles.textosPaso}>
-                <Text style={styles.tituloPaso}>
-                  {indice + 1}. {paso.titulo}
-                </Text>
-                <Text style={styles.textoPaso}>{paso.texto}</Text>
-              </View>
-            </View>
-          ))}
+        <View style={styles.ayuda}>
+          <AccesoAyuda icono="help-circle-outline" texto="¿Cómo reservar?"
+            onPress={() => mostrarAlerta('Tu reserva, paso a paso', PASOS.map((paso, indice) => `${indice + 1}. ${paso}`).join('\n\n'))} />
+          <AccesoAyuda icono="time-outline" texto="Horarios del CESPAR"
+            onPress={() => mostrarAlerta('Horario de atención', HORARIO_ATENCION_CESPAR.map((fila) => `${fila.dia}: ${fila.horario}`).join('\n'))} />
         </View>
-
-        <View style={styles.seccion}>
-          <EncabezadoSeccion titulo="Horario de atención CESPAR" />
-          <View style={[styles.tarjetaHorario, shadows.sm]}>
-            {HORARIO_ATENCION_CESPAR.map((fila, indice) => (
-              <View
-                key={fila.dia}
-                style={[styles.filaHorario, indice > 0 && styles.filaHorarioBorde]}
-              >
-                <Text style={styles.diaHorario}>{fila.dia}</Text>
-                <Text style={styles.horaHorario}>{fila.horario}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      </View>
-    </ContenedorPantalla>
+      </ContenedorPantalla>
       <AsistenteFlotante key={usuario?.id || usuario?.correo} />
     </View>
   );
 }
 
+function AccesoAyuda({ icono, texto, onPress }) {
+  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.filaAyuda, pressed && styles.presionado]}>
+    <Ionicons name={icono} size={20} color={colors.textSecondary} />
+    <Text style={styles.textoAyuda}>{texto}</Text>
+    <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+  </Pressable>;
+}
+
 const styles = StyleSheet.create({
   pantalla: { flex: 1 },
-  contenido: {
-    padding: 0,
-    paddingBottom: 104,
-  },
-  encabezado: {
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  filaEncabezado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.md,
-  },
-  textosEncabezado: {
-    flex: 1,
-  },
-  saludo: {
-    fontSize: fontSize.xl,
-    fontWeight: fontWeight.bold,
-    color: colors.text,
-  },
-  subSaludo: {
-    fontSize: fontSize.sm,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  accionesEncabezado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginLeft: spacing.sm,
-  },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textoAvatar: {
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.bold,
-    color: colors.primaryDark,
-  },
-  buscador: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.surfaceSubtle,
-    borderRadius: radius.xl,
-    paddingHorizontal: spacing.md,
-    height: 46,
-  },
-  buscadorPresionado: {
-    backgroundColor: colors.primaryLight,
-  },
-  textoBuscador: {
-    fontSize: fontSize.sm,
-    color: colors.textMuted,
-  },
-  cuerpo: {
-    padding: spacing.lg,
-  },
-  tarjetaProxima: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    padding: spacing.lg,
-    marginBottom: spacing.xl,
-    ...shadows.sm,
-  },
-  cabeceraProxima: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm,
-  },
-  etiquetaProxima: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.primaryLight,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-  },
-  textoEtiquetaProxima: {
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.bold,
-    color: colors.primaryDark,
-  },
-  nombreProxima: {
-    fontSize: fontSize.lg,
-    fontWeight: fontWeight.bold,
-    color: colors.text,
-  },
-  detalleProxima: {
-    fontSize: fontSize.sm,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-    fontWeight: fontWeight.medium,
-  },
-  codigoProxima: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-    marginTop: 2,
-    letterSpacing: 0.5,
-  },
-  botonProxima: {
-    marginTop: spacing.md,
-    alignSelf: 'flex-start',
-  },
-  bloqueVacio: {
-    marginBottom: spacing.xl,
-  },
-  botonVacio: {
-    marginTop: spacing.md,
-  },
-  seccion: {
-    marginBottom: spacing.xl,
-  },
-  cuadriculaCategorias: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  tileCategoria: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-  },
-  tilePresionado: {
-    backgroundColor: colors.surfaceHighlight,
-  },
-  iconoTile: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceHighlight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
-  nombreTile: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.bold,
-    color: colors.text,
-  },
-  conteoTile: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  carrusel: {
-    gap: spacing.md,
-    paddingRight: spacing.lg,
-  },
-  tarjetaCarrusel: {
-    marginBottom: 0,
-  },
-  filaPaso: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    marginBottom: spacing.md,
-  },
-  numeroPaso: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textosPaso: {
-    flex: 1,
-  },
-  tituloPaso: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.bold,
-    color: colors.text,
-  },
-  textoPaso: {
-    fontSize: fontSize.sm,
-    color: colors.textSecondary,
-    marginTop: 2,
-    lineHeight: 19,
-  },
-  tarjetaHorario: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-  },
-  filaHorario: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.md,
-  },
-  filaHorarioBorde: {
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-  },
-  diaHorario: {
-    fontSize: fontSize.sm,
-    color: colors.text,
-    fontWeight: fontWeight.medium,
-  },
-  horaHorario: {
-    fontSize: fontSize.sm,
-    color: colors.primary,
-    fontWeight: fontWeight.bold,
-  },
+  contenido: { padding: 0, paddingBottom: 104, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  encabezado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  textosEncabezado: { flex: 1 },
+  marca: { color: colors.primary, fontSize: 10, letterSpacing: 1.3, fontWeight: fontWeight.bold, marginBottom: spacing.xs },
+  saludo: { color: colors.text, fontSize: fontSize.xl, lineHeight: 27, fontWeight: fontWeight.semibold },
+  botonEncabezado: { width: 44, height: 44 },
+  avatar: { width: 44, height: 44, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryLight },
+  textoAvatar: { color: colors.primaryDark, fontSize: fontSize.md, fontWeight: fontWeight.bold },
+  principal: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.lg },
+  titulo: { color: colors.text, fontSize: 30, lineHeight: 36, fontWeight: fontWeight.bold, letterSpacing: -0.5 },
+  descripcion: { color: colors.textSecondary, fontSize: fontSize.sm, lineHeight: 20, marginTop: spacing.sm, marginBottom: spacing.lg },
+  reservar: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.lg,
+    backgroundColor: colors.primaryDark, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
+  reservarPresionado: { backgroundColor: colors.textPrimary },
+  textoReservar: { flex: 1, color: colors.textInverted, fontSize: fontSize.md, lineHeight: 22, fontWeight: fontWeight.bold },
+  beneficio: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.sm },
+  textoBeneficio: { flex: 1, color: colors.primaryDark, fontSize: fontSize.xs, lineHeight: 17 },
+  proxima: { marginHorizontal: spacing.lg, marginBottom: spacing.xl, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.primaryLight },
+  cabeceraProxima: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs, marginBottom: spacing.sm },
+  etiquetaProxima: { color: colors.primaryDark, fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
+  filaProxima: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 56 },
+  datosProxima: { flex: 1 },
+  nombreProxima: { color: colors.text, fontSize: fontSize.sm, lineHeight: 19, fontWeight: fontWeight.bold },
+  fechaProxima: { color: colors.textSecondary, fontSize: fontSize.xs, lineHeight: 17, marginTop: spacing.xs },
+  accesoQR: { minWidth: 54, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+  textoQR: { color: colors.primaryDark, fontSize: fontSize.xs, fontWeight: fontWeight.semibold, textAlign: 'center' },
+  seccionDeportes: { paddingHorizontal: spacing.lg, marginBottom: spacing.sm },
+  tituloSeccion: { color: colors.text, fontSize: fontSize.lg, fontWeight: fontWeight.bold, marginBottom: spacing.md },
+  deportes: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.sm },
+  deporte: { flexBasis: '20%', minHeight: 76, alignItems: 'center', paddingHorizontal: 2, gap: spacing.sm },
+  deporteAmplio: { flexBasis: '33.333%' },
+  iconoDeporte: { width: 42, height: 42, backgroundColor: colors.primaryLight, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+  nombreDeporte: { color: colors.textSecondary, fontSize: 12, lineHeight: 17, fontWeight: fontWeight.medium, textAlign: 'center' },
+  destacados: { marginBottom: spacing.xl },
+  cabeceraDestacados: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginHorizontal: spacing.lg, marginBottom: spacing.sm },
+  tituloDestacados: { flex: 1, color: colors.text, fontSize: fontSize.lg, fontWeight: fontWeight.bold },
+  verTodos: { flexDirection: 'row', alignItems: 'center', minHeight: 44, minWidth: 44 },
+  textoVerTodos: { color: colors.primaryDark, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
+  carrusel: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xs, gap: spacing.md },
+  ayuda: { marginHorizontal: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
+  filaAyuda: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  textoAyuda: { flex: 1, color: colors.textSecondary, fontSize: fontSize.sm, lineHeight: 20 },
+  presionado: { opacity: 0.65 },
 });

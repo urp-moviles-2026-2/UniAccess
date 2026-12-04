@@ -31,7 +31,7 @@ const ORDEN_ESTADO = { disponible: 0, ocupado: 1, mantenimiento: 2 };
 
 export default function PantallaExplorar() {
   const { usuario } = useSesion();
-  const { categoria: categoriaParam } = useLocalSearchParams();
+  const { categoria: categoriaParam, reiniciar } = useLocalSearchParams();
   const reservas = useSelector(selectReservas);
 
   const horasReservadasPorMi = (ambienteId, fecha) => {
@@ -48,13 +48,17 @@ export default function PantallaExplorar() {
   };
 
   const [texto, setTexto] = useState('');
-  const [categoria, setCategoria] = useState(categoriaParam || 'todos');
+  const [categoria, setCategoria] = useState(CATEGORIAS.some((item) => item.id === categoriaParam) ? categoriaParam : 'todos');
   const [soloDisponibles, setSoloDisponibles] = useState(false);
 
-  // Permite llegar desde Inicio con una categoría preseleccionada
+  // Cada acceso desde Inicio inicia su búsqueda; volver del detalle mantiene los filtros.
   useEffect(() => {
-    if (categoriaParam) setCategoria(categoriaParam);
-  }, [categoriaParam]);
+    if (CATEGORIAS.some((item) => item.id === categoriaParam)) setCategoria(categoriaParam);
+    if (reiniciar) {
+      setTexto('');
+      setSoloDisponibles(false);
+    }
+  }, [categoriaParam, reiniciar]);
 
   const conteos = contarAmbientesPorCategoria();
 
@@ -72,7 +76,7 @@ export default function PantallaExplorar() {
   };
 
   return (
-    <ContenedorPantalla edges={['top']}>
+    <ContenedorPantalla key={reiniciar || 'explorar'} edges={['top']}>
       <EncabezadoPantalla
         titulo="Explorar ambientes"
         subtitulo={`${AMBIENTES.length} ambientes CESPAR disponibles para reservar`}
