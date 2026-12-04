@@ -8,6 +8,8 @@ import { useSelector } from 'react-redux';
 import { colors, fontSize, fontWeight, spacing } from '../../theme';
 import { selectReservas } from '../../store/reservasSlice';
 import { estadoEfectivo } from '../../utils/reservas';
+import { useSesion } from '../../context/SesionContext';
+import { esComunidadURP, etiquetaTarifa } from '../../utils/tarifas';
 import {
   AMBIENTES,
   CATEGORIAS,
@@ -28,6 +30,7 @@ import EstadoVacio from '../../components/EstadoVacio';
 const ORDEN_ESTADO = { disponible: 0, ocupado: 1, mantenimiento: 2 };
 
 export default function PantallaExplorar() {
+  const { usuario } = useSesion();
   const { categoria: categoriaParam } = useLocalSearchParams();
   const reservas = useSelector(selectReservas);
 
@@ -145,7 +148,8 @@ export default function PantallaExplorar() {
               icono={obtenerCategoria(ambiente.categoria).icono}
               deporte={ambiente.deporte}
               estado={estadoAmbiente(ambiente)}
-              precio={`S/ ${ambiente.tarifaPorHora}`}
+              precio={etiquetaTarifa(ambiente.tarifaPorHora, usuario?.correo)}
+              unidadPrecio={esComunidadURP(usuario?.correo) ? '' : ' / hora'}
               nota={misBloquesHoy.size > 0 ? 'Ya reservaste hoy' : `${libres} horarios libres`}
               onPress={() => router.push(`/ambiente/${ambiente.id}`)}
             />

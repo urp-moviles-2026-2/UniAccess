@@ -4,6 +4,14 @@ Rama `lab-07`, creada desde `lab-06`. Se conserva Supabase para autenticación y
 
 ## Estado verificado — 2 de diciembre de 2026
 
+### Corrección posterior del chat y tarifas
+
+Se reprodujo un fallo real HTTP 401: `Firebase App Check token is invalid`. La consola tenía protección básica **Aplicada** para Firebase AI Logic. Con autorización expresa del dueño, se cambió únicamente esa API a **No aplicado (solo supervisión)** para las pruebas del laboratorio con Expo Go. La consola anuncia que volverá a aplicarlo automáticamente el **21 de enero de 2027**; antes de distribuir la app se necesita un build con App Check válido. El cambio puede tardar hasta 15 minutos en propagarse.
+
+Después del ajuste el servicio real volvió a responder. El chat ahora distingue errores de App Check, permisos, cuota, modelo, tiempo de espera y red, y permite reintentar una pregunta fallida. No utiliza respuestas simuladas como sustituto del modelo.
+
+El catálogo informa la regla de tarifas de este proyecto: las cuentas con dominio exacto `@urp.edu.pe` reservan gratis; las cuentas externas usan las tarifas por hora del catálogo. El prompt no inventa medios de pago.
+
 Se creó el proyecto Firebase `uniaccess-urp` y la app web `UniAccess Expo`. La consola confirma Gemini Developer API habilitada. La configuración pública se guardó en el `.env` local (ignorado por Git), manteniendo la autenticación de Supabase.
 
 Se ejecutó el servicio real `preguntar` con Firebase AI Logic y `gemini-3.5-flash-lite`, sin mocks: respondió las funcionalidades del catálogo, conservó el contexto de “¿Y cómo hago la primera?” y explicó que el pago con tarjeta no está disponible. Las llamadas se completaron sin errores de App Check. Esto verifica el servicio; todavía falta la comprobación visual y captura desde un teléfono del equipo.

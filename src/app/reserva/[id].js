@@ -22,8 +22,11 @@ import Aviso from '../../components/Aviso';
 import EstadoVacio from '../../components/EstadoVacio';
 import ElementoInfo from '../../components/ElementoInfo';
 import { TIPOS_ACTIVIDAD } from '../../schemas/reservaSchema';
+import { useSesion } from '../../context/SesionContext';
+import { etiquetaImporteReserva } from '../../utils/tarifas';
 
 export default function PantallaComprobante() {
+  const { usuario } = useSesion();
   const { id } = useLocalSearchParams();
   const dispatch = useDispatch();
   const reserva = useSelector(selectReservaPorId(id));
@@ -196,7 +199,7 @@ export default function PantallaComprobante() {
           <ElementoInfo
             icono="cash-outline"
             etiqueta="Total"
-            valor={`S/ ${reserva.monto}`}
+            valor={etiquetaImporteReserva(reserva, usuario?.correo)}
             style={styles.itemDetalle}
           />
           {Boolean(reserva.observaciones) && (

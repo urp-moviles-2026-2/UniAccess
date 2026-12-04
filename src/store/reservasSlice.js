@@ -3,6 +3,7 @@
 import { createSlice, nanoid, createSelector } from '@reduxjs/toolkit';
 import { aISO, sumarDias, horaAMinutos } from '../utils/fechas';
 import { estadoEfectivo, estaActiva } from '../utils/reservas';
+import { esComunidadURP, tarifaAplicable, calcularImporte } from '../utils/tarifas';
 
 const CARACTERES_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -74,7 +75,7 @@ const reservasSlice = createSlice({
         state.items.unshift(action.payload);
       },
       prepare({ ambienteId, fecha, horas, personas, observaciones, nombreGrupo = '', celular = '',
-        tipoActividad = '', tarifaPorHora = 0, requiereAprobacion = false }) {
+        tipoActividad = '', tarifaPorHora = 0, correoSolicitante = '', requiereAprobacion = false }) {
         const horasOrdenadas = [...horas].sort((a, b) => horaAMinutos(a) - horaAMinutos(b));
         return {
           payload: {
@@ -90,7 +91,9 @@ const reservasSlice = createSlice({
             observaciones: observaciones ? observaciones.trim() : '',
             estado: requiereAprobacion ? 'pendiente' : 'confirmada',
             creadaEn: new Date().toISOString(),
-            monto: tarifaPorHora * horasOrdenadas.length,
+            tipoTarifa: esComunidadURP(correoSolicitante) ? 'urp' : 'externo',
+            tarifaPorHora: tarifaAplicable(tarifaPorHora, correoSolicitante),
+            monto: calcularImporte(tarifaPorHora, horasOrdenadas, correoSolicitante),
             motivoCancelacion: null,
             canceladaEn: null,
           },

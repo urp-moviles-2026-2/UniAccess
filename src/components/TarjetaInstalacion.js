@@ -17,6 +17,7 @@ export default function TarjetaInstalacion({
   estado = 'disponible',
   deporte,
   precio,
+  unidadPrecio = ' / hora',
   nota,
   onPress,
   style,
@@ -62,7 +63,7 @@ export default function TarjetaInstalacion({
             {Boolean(precio) && (
               <Text style={styles.precio}>
                 {precio}
-                <Text style={styles.precioSufijo}> / hora</Text>
+                <Text style={styles.precioSufijo}>{unidadPrecio}</Text>
               </Text>
             )}
             {Boolean(nota) && (

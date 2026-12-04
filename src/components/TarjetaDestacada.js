@@ -15,6 +15,7 @@ export default function TarjetaDestacada({
   icono = 'football-outline',
   estado = 'disponible',
   precio,
+  unidadPrecio = ' / hora',
   onPress,
   style,
 }) {
@@ -48,7 +49,7 @@ export default function TarjetaDestacada({
         {Boolean(precio) && (
           <Text style={styles.precio}>
             {precio}
-            <Text style={styles.precioSufijo}> / hora</Text>
+            <Text style={styles.precioSufijo}>{unidadPrecio}</Text>
           </Text>
         )}
       </View>

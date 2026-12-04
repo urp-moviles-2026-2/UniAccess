@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -67,11 +68,12 @@ export default function PantallaLogin() {
         >
           <View style={styles.cabecera}>
             <View style={styles.logo}>
-              <Ionicons name="calendar" size={30} color={colors.textInverted} />
+              <Image source={require('../../assets/logo-urp.png')} resizeMode="contain"
+                accessibilityLabel="Universidad Ricardo Palma" style={styles.imagenLogo} />
             </View>
             <Text style={styles.titulo}>UniAccess URP</Text>
             <Text style={styles.subtitulo}>
-              Inicia sesión con tu cuenta institucional para reservar ambientes del CESPAR.
+              Reserva ambientes del CESPAR. Gratis para la comunidad URP y con tarifa para visitantes.
             </Text>
           </View>
 
@@ -143,7 +145,7 @@ export default function PantallaLogin() {
               <Text style={styles.tituloInfo}>Acceso seguro URP</Text>
             </View>
             <Text style={styles.textoInfo}>
-              Sesión gestionada mediante autenticación institucional con tokens seguros en SecureStore.
+              Inicia sesión con el correo registrado en UniAccess. Tu correo @urp.edu.pe identifica el beneficio de reserva gratuita.
             </Text>
           </View>
         </ScrollView>
@@ -158,6 +160,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   contenido: {
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
     padding: spacing.lg,
     paddingTop: spacing.xl,
     paddingBottom: spacing.xxl,
@@ -167,13 +172,18 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   logo: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.xxl,
-    backgroundColor: colors.primary,
+    width: '100%',
+    maxWidth: 360,
+    borderRadius: radius.lg,
+    backgroundColor: colors.primaryDark,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.md,
+    padding: spacing.lg,
+  },
+  imagenLogo: {
+    width: '100%',
+    height: 96,
   },
   titulo: {
     fontSize: fontSize.title,

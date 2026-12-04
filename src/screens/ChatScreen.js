@@ -3,6 +3,7 @@ import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { preguntar } from '../services/asistente';
+import { mensajeDelAsistente } from '../utils/erroresAsistente';
 import { colors, radius, spacing } from '../theme';
 import EncabezadoPantalla from '../components/EncabezadoPantalla';
 import CampoTexto from '../components/CampoTexto';
@@ -15,6 +16,7 @@ export default function ChatScreen() {
   const [mensajes, setMensajes] = useState([BIENVENIDA]);
   const [texto, setTexto] = useState('');
   const [escribiendo, setEscribiendo] = useState(false);
+  const [preguntaFallida, setPreguntaFallida] = useState('');
   const lista = useRef(null);
   const ocupado = useRef(false);
   const montado = useRef(true);
@@ -30,14 +32,16 @@ export default function ChatScreen() {
     setMensajes(historial);
     setTexto('');
     setEscribiendo(true);
+    setPreguntaFallida('');
     try {
       const respuesta = await preguntar(historial.filter((m) => m.id !== 'bienvenida' && !m.esError));
       if (montado.current) setMensajes((prev) => [...prev, { id: `a-${++secuencia.current}`, rol: 'asistente', texto: respuesta }]);
     } catch (error) {
-      const aviso = error.code === 'asistente/sin-configuracion'
-        ? 'El asistente aún no está configurado. Falta conectar el proyecto Firebase AI Logic de UniAccess.'
-        : 'No pude responder en este momento. Revisa tu conexión e intenta enviar tu pregunta otra vez.';
-      if (montado.current) setMensajes((prev) => [...prev, { id: `e-${++secuencia.current}`, rol: 'asistente', texto: aviso, esError: true }]);
+      const aviso = mensajeDelAsistente(error);
+      if (montado.current) {
+        setPreguntaFallida(pregunta);
+        setMensajes((prev) => [...prev, { id: `e-${++secuencia.current}`, rol: 'asistente', texto: aviso, esError: true }]);
+      }
     } finally {
       ocupado.current = false;
       if (montado.current) setEscribiendo(false);
@@ -62,6 +66,8 @@ export default function ChatScreen() {
           )}
           ListFooterComponent={<View style={styles.sugerencias}>
             {escribiendo && <Text accessibilityLiveRegion="polite" style={styles.estado}>Escribiendo...</Text>}
+            {preguntaFallida && !escribiendo && <BotonPrincipal texto="Reintentar pregunta" variante="borde"
+              tamano="sm" icono="refresh-outline" onPress={() => enviar(preguntaFallida)} />}
             {mensajes.length === 1 && SUGERENCIAS.map((s) => <BotonPrincipal key={s} texto={s}
               variante="borde" tamano="sm" deshabilitado={escribiendo} onPress={() => enviar(s)} />)}
           </View>}

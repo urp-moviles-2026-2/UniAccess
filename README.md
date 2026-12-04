@@ -15,6 +15,8 @@ Abrir el proyecto en Expo Go para **SDK 58** y escanear el QR. PC y teléfono de
 
 La copia local está vinculada al proyecto Supabase propio `bflgxwatdicmxvbqjasy`. Ver [configuración y límites del correo](docs/supabase-propio.md). Reiniciar Metro con `npx expo start -c` después de cambiar `.env`.
 
+Las reservas son gratuitas para cuentas con dominio exacto `@urp.edu.pe`; las tarifas del catálogo se aplican solo a visitantes. La regla se usa también al guardar y mostrar los comprobantes: [tarifas](docs/tarifas.md). El login incorpora el logo original de la URP como identificación del proyecto universitario.
+
 Se actualizó desde SDK 57 para coincidir con Expo Go del iPhone utilizado en las pruebas del laboratorio. React, React Native y los módulos de Expo se alinean con las versiones recomendadas por SDK 58. `web.output: 'single'` conserva la versión web como SPA, sin introducir renderizado en servidor.
 
 ## LAB-05

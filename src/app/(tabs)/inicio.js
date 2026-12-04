@@ -14,6 +14,7 @@ import { HORARIO_ATENCION_CESPAR } from '../../data/usuario';
 import { estadoAmbiente } from '../../utils/disponibilidad';
 import { formatearFechaCorta, rangoHorario } from '../../utils/fechas';
 import { estadoEfectivo } from '../../utils/reservas';
+import { esComunidadURP, etiquetaTarifa } from '../../utils/tarifas';
 import ContenedorPantalla from '../../components/ContenedorPantalla';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion';
 import TarjetaDestacada from '../../components/TarjetaDestacada';
@@ -184,7 +185,8 @@ export default function PantallaInicio() {
                 ubicacion={ambiente.ubicacion}
                 urlImagen={ambiente.imagen}
                 estado={estadoAmbiente(ambiente)}
-                precio={`S/ ${ambiente.tarifaPorHora}`}
+                precio={etiquetaTarifa(ambiente.tarifaPorHora, usuario?.correo)}
+                unidadPrecio={esComunidadURP(usuario?.correo) ? '' : ' / hora'}
                 onPress={() => router.push(`/ambiente/${ambiente.id}`)}
                 style={styles.tarjetaCarrusel}
               />

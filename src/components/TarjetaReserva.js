@@ -8,6 +8,8 @@ import InsigniaEstado from './InsigniaEstado';
 import BotonPrincipal from './BotonPrincipal';
 import { formatearFechaCorta, rangoHorario, duracionEnHoras } from '../utils/fechas';
 import { estadoEfectivo } from '../utils/reservas';
+import { useSesion } from '../context/SesionContext';
+import { etiquetaImporteReserva } from '../utils/tarifas';
 
 export default function TarjetaReserva({
   reserva,
@@ -16,6 +18,7 @@ export default function TarjetaReserva({
   onCancelar,
   estilo,
 }) {
+  const { usuario } = useSesion();
   const estado = estadoEfectivo(reserva);
   const puedeCancelar = estado === 'confirmada' || estado === 'pendiente';
 
@@ -53,7 +56,7 @@ export default function TarjetaReserva({
 
       <View style={styles.pie}>
         <View>
-          <Text style={styles.monto}>S/ {reserva.monto}</Text>
+          <Text style={styles.monto}>{etiquetaImporteReserva(reserva, usuario?.correo)}</Text>
           <Text style={styles.horas}>
             {duracionEnHoras(reserva.horas)} h · {reserva.personas} personas
           </Text>

@@ -14,6 +14,7 @@ import { agregarReserva, selectEstadisticas } from '../../store/reservasSlice';
 import { obtenerAmbiente, obtenerCategoria } from '../../data/ambientes';
 import { formatearFechaLarga, rangoHorario, ordenarHoras } from '../../utils/fechas';
 import { requiereAprobacion, MAX_RESERVAS_ACTIVAS } from '../../utils/reservas';
+import { esComunidadURP, calcularImporte, etiquetaTarifa } from '../../utils/tarifas';
 import ContenedorPantalla from '../../components/ContenedorPantalla';
 import EncabezadoPantalla from '../../components/EncabezadoPantalla';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion';
@@ -76,7 +77,8 @@ export default function PantallaNuevaReserva() {
   }
 
   const categoria = obtenerCategoria(ambiente.categoria);
-  const total = ambiente.tarifaPorHora * listaHoras.length;
+  const gratuita = esComunidadURP(usuario.correo);
+  const total = calcularImporte(ambiente.tarifaPorHora, listaHoras, usuario.correo);
   const limiteAlcanzado = estadisticas.activas >= MAX_RESERVAS_ACTIVAS;
   const esperaAprobacion = requiereAprobacion(ambiente);
 
@@ -86,6 +88,7 @@ export default function PantallaNuevaReserva() {
     const accion = agregarReserva({
       ...datos,
       tarifaPorHora: ambiente.tarifaPorHora,
+      correoSolicitante: usuario.correo,
       requiereAprobacion: esperaAprobacion,
     });
     dispatch(accion);
@@ -136,10 +139,15 @@ export default function PantallaNuevaReserva() {
             etiqueta="Duración"
             valor={`${listaHoras.length} ${listaHoras.length === 1 ? 'hora' : 'horas'}`}
           />
-          <FilaResumen etiqueta="Tarifa por hora" valor={`S/ ${ambiente.tarifaPorHora}`} />
+          <FilaResumen etiqueta="Tarifa por hora" valor={etiquetaTarifa(ambiente.tarifaPorHora, usuario.correo)} />
           <FilaResumen etiqueta="Total" valor={`S/ ${total}`} destacado conBorde={false} />
         </View>
       </View>
+
+      <Aviso tono="info" titulo={gratuita ? 'Beneficio comunidad URP' : 'Tarifa para visitantes'}
+        texto={gratuita ? 'Tu correo @urp.edu.pe permite reservar las canchas sin costo.'
+          : 'Las tarifas se aplican únicamente a cuentas externas a la URP.'}
+        style={styles.aviso} />
 
       {esperaAprobacion && (
         <Aviso

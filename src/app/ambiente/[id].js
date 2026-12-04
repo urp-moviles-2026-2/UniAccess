@@ -13,6 +13,8 @@ import { obtenerAmbiente, obtenerCategoria } from '../../data/ambientes';
 import { bloquesDelDia } from '../../utils/disponibilidad';
 import { generarDias, formatearFechaLarga, rangoHorario, hoyISO } from '../../utils/fechas';
 import { requiereAprobacion, estadoEfectivo } from '../../utils/reservas';
+import { useSesion } from '../../context/SesionContext';
+import { esComunidadURP, calcularImporte, etiquetaTarifa } from '../../utils/tarifas';
 import ImagenAmbiente from '../../components/ImagenAmbiente';
 import BotonIcono from '../../components/BotonIcono';
 import InsigniaEstado from '../../components/InsigniaEstado';
@@ -27,6 +29,7 @@ import EstadoVacio from '../../components/EstadoVacio';
 const MAX_BLOQUES_POR_RESERVA = 4;
 
 export default function PantallaAmbiente() {
+  const { usuario } = useSesion();
   const { id } = useLocalSearchParams();
   const reservas = useSelector(selectReservas);
 
@@ -76,7 +79,8 @@ export default function PantallaAmbiente() {
   }));
 
   const libres = bloques.filter((bloque) => bloque.disponible).length;
-  const total = ambiente.tarifaPorHora * seleccionados.length;
+  const gratuita = esComunidadURP(usuario?.correo);
+  const total = calcularImporte(ambiente.tarifaPorHora, seleccionados, usuario?.correo);
   const enMantenimiento = Boolean(ambiente.mantenimiento);
 
   const alternarBloque = (hora) => {
@@ -146,11 +150,15 @@ export default function PantallaAmbiente() {
               direccion="columna"
               icono="cash-outline"
               etiqueta="Tarifa"
-              valor={`S/ ${ambiente.tarifaPorHora}/h`}
+              valor={gratuita ? 'Gratis URP' : `${etiquetaTarifa(ambiente.tarifaPorHora, usuario?.correo)}/h`}
             />
           </View>
 
           <Text style={styles.descripcion}>{ambiente.descripcion}</Text>
+          <Aviso tono="info" titulo={gratuita ? 'Beneficio comunidad URP' : 'Tarifa para visitantes'}
+            texto={gratuita ? 'Las reservas con tu correo @urp.edu.pe son gratuitas.'
+              : 'Esta tarifa corresponde a usuarios externos. Las cuentas @urp.edu.pe reservan sin costo.'}
+            style={styles.avisoReserva} />
 
           <ElementoInfo
             icono="location-outline"
@@ -223,7 +231,7 @@ export default function PantallaAmbiente() {
                 etiqueta="Duración"
                 valor={`${seleccionados.length} ${seleccionados.length === 1 ? 'hora' : 'horas'}`}
               />
-              <FilaResumen etiqueta="Tarifa por hora" valor={`S/ ${ambiente.tarifaPorHora}`} />
+              <FilaResumen etiqueta="Tarifa por hora" valor={etiquetaTarifa(ambiente.tarifaPorHora, usuario?.correo)} />
               <FilaResumen etiqueta="Total estimado" valor={`S/ ${total}`} destacado conBorde={false} />
             </View>
 
