@@ -8,18 +8,22 @@ const aReporte = (r) => ({
   descripcion: r.descripcion ?? '',
   categoria: r.categoria ?? 'infraestructura',
   creadoEn: r.creado_en ?? new Date().toISOString(),
+  estado: r.estado, respuesta: r.respuesta, actualizadoEn: r.actualizado_en,
 });
 
 /**
  * Obtiene los reportes del usuario actual.
- * Nota: No requiere "where user_id = ...", ya que la política RLS
- * 'cada usuario lee sus reportes' en Supabase filtra automáticamente
- * en el motor de base de datos según el UID del token JWT.
+ * El filtro por dueño mantiene privada esta vista personal incluso si la cuenta
+ * también es administradora. RLS valida los permisos en el servidor.
  */
 export async function getMisReportes() {
+  const { data: { user }, error: sesionError } = await supabase.auth.getUser();
+  if (sesionError) throw sesionError;
+  if (!user) throw new Error('Inicia sesión');
   const { data, error } = await supabase
     .from('reportes')
     .select('*')
+    .eq('user_id', user.id)
     .order('creado_en', { ascending: false });
 
   if (error) throw error;

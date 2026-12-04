@@ -5,6 +5,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
 
 const CONFIGURACION_ESTADOS = {
+  rechazada: { etiqueta: 'Rechazada', fondo: colors.occupiedBg, texto: colors.occupiedText, punto: colors.occupied },
   // Estados de ambiente
   disponible: {
     etiqueta: 'Disponible',

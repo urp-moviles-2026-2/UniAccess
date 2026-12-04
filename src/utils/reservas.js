@@ -14,7 +14,7 @@ export const MAX_RESERVAS_ACTIVAS = 3;
 // Estado real de la reserva: una reserva confirmada cuya última hora ya pasó
 // se considera finalizada aunque nadie haya modificado el registro.
 export function estadoEfectivo(reserva) {
-  if (reserva.estado === 'cancelada') return 'cancelada';
+  if (['cancelada', 'rechazada'].includes(reserva.estado)) return reserva.estado;
 
   const hoy = aISO(new Date());
   if (reserva.fecha < hoy) return 'finalizada';

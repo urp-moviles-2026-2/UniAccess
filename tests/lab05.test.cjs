@@ -103,10 +103,9 @@ test('Reserva valida vacío, aforo, fecha real, límites de texto y bloques', ()
   if (mantenimiento) assert.equal(schema.safeParse({ ...reservaValida, ambienteId: mantenimiento.id }).success, false);
 });
 
-test('Reserva rechaza un bloque ocupado en el catálogo', () => {
-  const ocupado = bloquesDelDia(ambiente.id, fecha).find((b) => !b.disponible);
-  assert.ok(ocupado);
-  const resultado = crearReservaSchema().safeParse({ ...reservaValida, horas: [ocupado.hora] });
+test('Reserva rechaza un bloque ocupado por otra cuenta en el servidor', () => {
+  const ocupados = [{ ambienteId: ambiente.id, fecha, hora }];
+  const resultado = crearReservaSchema(() => [], () => ocupados).safeParse({ ...reservaValida, horas: [hora] });
   assert.ok(camposConError(resultado).includes('horas'));
 });
 

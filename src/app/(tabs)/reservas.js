@@ -4,14 +4,17 @@ import React, { useMemo, useState } from 'react';
 import { useAlertas } from '../../context/AlertasContext';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 
 import { colors, fontSize, fontWeight, spacing } from '../../theme';
 import {
   selectReservas,
   selectEstadisticas,
-  cancelarReserva,
 } from '../../store/reservasSlice';
+import { useReservasRemotas } from '../../context/ReservasContext';
+import { mensajeDeDatos } from '../../services/reservas';
+import BotonPrincipal from '../../components/BotonPrincipal';
+import Aviso from '../../components/Aviso';
 import { obtenerAmbiente } from '../../data/ambientes';
 import { horaAMinutos } from '../../utils/fechas';
 import { estadoEfectivo, estaActiva } from '../../utils/reservas';
@@ -24,7 +27,7 @@ import EstadoVacio from '../../components/EstadoVacio';
 const FILTROS = [
   { id: 'proximas', etiqueta: 'Próximas' },
   { id: 'historial', etiqueta: 'Historial' },
-  { id: 'canceladas', etiqueta: 'Canceladas' },
+  { id: 'canceladas', etiqueta: 'Anuladas' },
 ];
 
 const ORDEN_DESC = (a, b) => (a.fecha === b.fecha ? horaAMinutos(b.horas[0]) - horaAMinutos(a.horas[0]) : a.fecha < b.fecha ? 1 : -1);
@@ -32,7 +35,7 @@ const ORDEN_ASC = (a, b) => (a.fecha === b.fecha ? horaAMinutos(a.horas[0]) - ho
 
 export default function PantallaReservas() {
   const { mostrarAlerta } = useAlertas();
-  const dispatch = useDispatch();
+  const remoto = useReservasRemotas();
   const reservas = useSelector(selectReservas);
   const estadisticas = useSelector(selectEstadisticas);
   const [filtro, setFiltro] = useState('proximas');
@@ -41,7 +44,7 @@ export default function PantallaReservas() {
     () => ({
       proximas: reservas.filter(estaActiva).sort(ORDEN_ASC),
       historial: reservas.filter((reserva) => estadoEfectivo(reserva) === 'finalizada').sort(ORDEN_DESC),
-      canceladas: reservas.filter((reserva) => estadoEfectivo(reserva) === 'cancelada').sort(ORDEN_DESC),
+      canceladas: reservas.filter((reserva) => ['cancelada','rechazada'].includes(estadoEfectivo(reserva))).sort(ORDEN_DESC),
     }),
     [reservas],
   );
@@ -58,9 +61,11 @@ export default function PantallaReservas() {
         {
           text: 'Sí, cancelar',
           style: 'destructive',
-          onPress: () => {
-            dispatch(cancelarReserva({ id: reserva.id, motivo: 'Cancelada por el estudiante' }));
-            mostrarAlerta('Reserva cancelada', 'Tu reserva fue anulada correctamente.', undefined, 'exito');
+          onPress: async () => {
+            try {
+              await remoto.cancelar(reserva.id);
+              mostrarAlerta('Reserva cancelada', 'Tu reserva fue anulada correctamente.', undefined, 'exito');
+            } catch (error) { mostrarAlerta('No pudimos cancelar', mensajeDeDatos(error), undefined, 'error'); }
           },
         },
       ],
@@ -73,6 +78,10 @@ export default function PantallaReservas() {
         titulo="Mis reservas"
         subtitulo={`${estadisticas.activas} activas · ${estadisticas.horasReservadas} horas reservadas`}
       />
+
+      {!!remoto.error && <Aviso tono="error" texto={remoto.error} />}
+      <BotonPrincipal texto={remoto.actualizando ? 'Actualizando…' : 'Actualizar reservas'} icono="refresh-outline"
+        variante="fantasma" tamano="sm" onPress={remoto.refrescar} cargando={remoto.actualizando} />
 
       <ScrollView
         horizontal
@@ -97,7 +106,7 @@ export default function PantallaReservas() {
             filtro === 'proximas'
               ? 'No tienes reservas activas'
               : filtro === 'historial'
-                ? 'Aún no hay reservas cumplidas'
+                ? 'Aún no hay reservas finalizadas'
                 : 'No registras cancelaciones'
           }
           texto={

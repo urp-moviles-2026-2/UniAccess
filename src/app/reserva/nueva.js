@@ -3,14 +3,18 @@
 import React, { useRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useDispatch, useSelector, useStore } from 'react-redux';
+import { useSelector, useStore } from 'react-redux';
+import { nanoid } from '@reduxjs/toolkit';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { crearReservaSchema, reservaVacia, TIPOS_ACTIVIDAD } from '../../schemas/reservaSchema';
 
 import { colors, fontSize, fontWeight, radius, spacing, shadows } from '../../theme';
 import { useSesion } from '../../context/SesionContext';
-import { agregarReserva, selectEstadisticas } from '../../store/reservasSlice';
+import { selectEstadisticas } from '../../store/reservasSlice';
+import { useReservasRemotas } from '../../context/ReservasContext';
+import { mensajeDeDatos } from '../../services/reservas';
+import EstadoReservasRemotas from '../../components/EstadoReservasRemotas';
 import { obtenerAmbiente, obtenerCategoria } from '../../data/ambientes';
 import { formatearFechaLarga, rangoHorario, ordenarHoras } from '../../utils/fechas';
 import { requiereAprobacion, MAX_RESERVAS_ACTIVAS } from '../../utils/reservas';
@@ -33,7 +37,8 @@ import { useAlertas } from '../../context/AlertasContext';
 export default function PantallaNuevaReserva() {
   const { mostrarAlerta } = useAlertas();
   const { ambienteId, fecha, horas } = useLocalSearchParams();
-  const dispatch = useDispatch();
+  const remoto = useReservasRemotas();
+  const solicitud = useRef(nanoid());
   const store = useStore();
   const estadisticas = useSelector(selectEstadisticas);
   const { usuario, cargando } = useSesion();
@@ -45,7 +50,8 @@ export default function PantallaNuevaReserva() {
   const observacionesRef = useRef(null);
   const enviandoRef = useRef(false);
   const { control, handleSubmit, reset, trigger, formState: { isSubmitting, errors } } = useForm({
-    resolver: zodResolver(crearReservaSchema(() => store.getState().reservas.items), undefined, { mode: 'sync' }),
+    resolver: zodResolver(crearReservaSchema(() => store.getState().reservas.items,
+      () => store.getState().disponibilidad.bloques), undefined, { mode: 'sync' }),
     defaultValues: { ...reservaVacia, ambienteId: typeof ambienteId === 'string' ? ambienteId : '',
       fecha: typeof fecha === 'string' ? fecha : '', horas: listaHoras,
       personas: ambiente ? Math.min(10, ambiente.capacidad) : 1 },
@@ -86,25 +92,21 @@ export default function PantallaNuevaReserva() {
   const confirmar = async (datos) => {
     if (enviandoRef.current) return;
     enviandoRef.current = true;
-    const accion = agregarReserva({
-      ...datos,
-      tarifaPorHora: ambiente.tarifaPorHora,
-      correoSolicitante: usuario.correo,
-      requiereAprobacion: esperaAprobacion,
-    });
-    dispatch(accion);
-    reset();
-    router.back();
-    mostrarAlerta(esperaAprobacion ? 'Solicitud registrada' : 'Reserva confirmada',
-      `${datos.nombreGrupo}: tu reserva ${accion.payload.codigo} ya aparece en Mis reservas.`, [
-        { text: 'Aceptar' },
-        { text: 'Ver comprobante', onPress: () => router.push(`/reserva/${accion.payload.id}`) },
-      ], 'exito');
+    try {
+      const creada = await remoto.crear(datos, solicitud.current);
+      reset();
+      router.replace(`/reserva/${creada.id}`);
+      mostrarAlerta(creada.estado === 'pendiente' ? 'Solicitud registrada' : 'Reserva confirmada',
+        `${creada.nombreGrupo}: tu reserva ${creada.codigo} ya aparece en Mis reservas.`, undefined, 'exito');
+    } catch (error) {
+      mostrarAlerta('No pudimos reservar', mensajeDeDatos(error), undefined, 'error');
+      remoto.refrescar();
+    } finally { enviandoRef.current = false; }
   };
   const enviarFormulario = handleSubmit(confirmar);
 
   return (
-    <FormScreen>
+    <EstadoReservasRemotas><FormScreen>
       <EncabezadoPantalla
         titulo="Confirmar reserva"
         subtitulo="Revisa los datos antes de solicitar tu bloque"
@@ -210,7 +212,7 @@ export default function PantallaNuevaReserva() {
       <Text style={styles.avisoCancelacion}>
         Puedes cancelar sin costo hasta 4 horas antes del inicio del bloque.
       </Text>
-    </FormScreen>
+    </FormScreen></EstadoReservasRemotas>
   );
 }
 

@@ -2,13 +2,16 @@
 // Comprobante de la reserva: código QR de ingreso, detalle y cancelación
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useDispatch, useSelector } from 'react-redux';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useSelector } from 'react-redux';
 import QRCode from 'react-native-qrcode-svg';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors, fontSize, fontWeight, radius, spacing, shadows } from '../../theme';
-import { selectReservaPorId, cancelarReserva, eliminarReserva } from '../../store/reservasSlice';
+import { selectReservaPorId } from '../../store/reservasSlice';
+import { useReservasRemotas } from '../../context/ReservasContext';
+import EstadoReservasRemotas from '../../components/EstadoReservasRemotas';
+import { mensajeDeDatos } from '../../services/reservas';
 import { obtenerAmbiente, obtenerCategoria } from '../../data/ambientes';
 import { REGLAMENTO_CESPAR } from '../../data/usuario';
 import { formatearFechaLarga, rangoHorario } from '../../utils/fechas';
@@ -30,9 +33,11 @@ export default function PantallaComprobante() {
   const { usuario } = useSesion();
   const { mostrarAlerta } = useAlertas();
   const { id } = useLocalSearchParams();
-  const dispatch = useDispatch();
+  const remoto = useReservasRemotas();
   const reserva = useSelector(selectReservaPorId(id));
 
+  if (!usuario) return <Redirect href="/login" />;
+  if (!remoto.listo) return <EstadoReservasRemotas />;
   if (!reserva) {
     return (
       <ContenedorPantalla edges={['top']}>
@@ -41,7 +46,7 @@ export default function PantallaComprobante() {
           <EstadoVacio
             icono="alert-circle-outline"
             titulo="Reserva no encontrada"
-            texto="No pudimos ubicar esta reserva. Puede haber sido eliminada del dispositivo."
+            texto="No encontramos esta reserva en tu cuenta. Actualiza Mis reservas para volver a consultar."
             accionTexto="Ver mis reservas"
             onAccion={() => router.replace('/reservas')}
           />
@@ -72,9 +77,11 @@ export default function PantallaComprobante() {
         {
           text: 'Sí, cancelar',
           style: 'destructive',
-          onPress: () => {
-            dispatch(cancelarReserva({ id: reserva.id, motivo: 'Cancelada por el estudiante' }));
-            mostrarAlerta('Reserva cancelada', 'El bloque quedó liberado para otros estudiantes.', undefined, 'exito');
+          onPress: async () => {
+            try {
+              await remoto.cancelar(reserva.id);
+              mostrarAlerta('Reserva cancelada', 'El bloque quedó liberado para otros estudiantes.', undefined, 'exito');
+            } catch (error) { mostrarAlerta('No pudimos cancelar', mensajeDeDatos(error), undefined, 'error'); }
           },
         },
       ],
@@ -83,16 +90,18 @@ export default function PantallaComprobante() {
 
   const confirmarEliminacion = () => {
     mostrarAlerta(
-      'Eliminar comprobante',
-      '¿Deseas eliminar este registro de tu lista permanentemente?',
+      'Ocultar comprobante',
+      'Este comprobante dejará de aparecer en tu historial personal. La administración conservará el registro.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
-          text: 'Eliminar',
+          text: 'Ocultar',
           style: 'destructive',
-          onPress: () => {
-            dispatch(eliminarReserva(reserva.id));
-            router.replace('/reservas');
+          onPress: async () => {
+            try {
+              await remoto.ocultar(reserva.id);
+              router.replace('/reservas');
+            } catch (error) { mostrarAlerta('No pudimos ocultar', mensajeDeDatos(error), undefined, 'error'); }
           },
         },
       ],
@@ -113,14 +122,14 @@ export default function PantallaComprobante() {
         <Aviso
           tono="alerta"
           titulo="Pendiente de aprobación"
-          texto="Un coordinador del CESPAR validará tu solicitud. Recibirás la confirmación en tu correo URP."
+          texto="Un coordinador del CESPAR revisará tu solicitud. Consulta la aprobación en Mis reservas."
           style={styles.aviso}
         />
       )}
-      {estado === 'cancelada' && (
+      {['cancelada','rechazada'].includes(estado) && (
         <Aviso
           tono="error"
-          titulo="Reserva cancelada"
+          titulo={estado === 'rechazada' ? 'Solicitud rechazada' : 'Reserva cancelada'}
           texto={reserva.motivoCancelacion || 'Esta reserva ya no es válida para el ingreso.'}
           style={styles.aviso}
         />
@@ -128,7 +137,7 @@ export default function PantallaComprobante() {
       {estado === 'finalizada' && (
         <Aviso
           tono="info"
-          titulo="Reserva cumplida"
+          titulo="Reserva finalizada"
           texto="Este bloque ya pasó. Puedes reservar un nuevo horario cuando quieras."
           style={styles.aviso}
         />
@@ -143,10 +152,10 @@ export default function PantallaComprobante() {
       )}
 
       <View style={[styles.tarjetaQR, shadows.md]}>
-        {estado === 'cancelada' ? (
+        {estado !== 'confirmada' ? (
           <View style={styles.qrInactivo}>
             <Ionicons name="close-circle" size={64} color={colors.textMuted} />
-            <Text style={styles.textoQRInactivo}>QR no válido</Text>
+            <Text style={styles.textoQRInactivo}>{estado === 'pendiente' ? 'QR disponible al aprobarse' : 'QR no válido'}</Text>
           </View>
         ) : (
           <>
@@ -237,7 +246,7 @@ export default function PantallaComprobante() {
         />
       ) : (
         <BotonPrincipal
-          texto="Eliminar del historial"
+          texto="Ocultar del historial"
           icono="trash-outline"
           variante="borde"
           onPress={confirmarEliminacion}

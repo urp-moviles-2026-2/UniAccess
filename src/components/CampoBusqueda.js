@@ -33,6 +33,7 @@ export default function CampoBusqueda({
         value={valor}
         onChangeText={onChangeText}
         placeholder={placeholder}
+        accessibilityLabel={placeholder}
         placeholderTextColor={colors.textMuted}
         returnKeyType="search"
         onSubmitEditing={manejarEnvio}
@@ -43,6 +44,7 @@ export default function CampoBusqueda({
           onPress={manejarLimpieza}
           hitSlop={8}
           accessibilityLabel="Limpiar búsqueda"
+          accessibilityRole="button"
           style={({ pressed }) => [styles.botonLimpiar, pressed && styles.botonLimpiarPresionado]}
         >
           <Text style={styles.textoLimpiar}>✕</Text>

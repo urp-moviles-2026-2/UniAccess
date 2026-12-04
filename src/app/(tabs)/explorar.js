@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 
 import { colors, fontSize, fontWeight, spacing } from '../../theme';
 import { selectReservas } from '../../store/reservasSlice';
+import { selectBloquesOcupados } from '../../store/disponibilidadSlice';
 import { estadoEfectivo } from '../../utils/reservas';
 import { useSesion } from '../../context/SesionContext';
 import { esComunidadURP, etiquetaTarifa } from '../../utils/tarifas';
@@ -33,6 +34,7 @@ export default function PantallaExplorar() {
   const { usuario } = useSesion();
   const { categoria: categoriaParam, reiniciar } = useLocalSearchParams();
   const reservas = useSelector(selectReservas);
+  const ocupados = useSelector(selectBloquesOcupados);
 
   const horasReservadasPorMi = (ambienteId, fecha) => {
     const conjunto = new Set();
@@ -41,7 +43,7 @@ export default function PantallaExplorar() {
         (r) =>
           r.ambienteId === ambienteId &&
           r.fecha === fecha &&
-          estadoEfectivo(r) !== 'cancelada',
+          ['pendiente','confirmada'].includes(estadoEfectivo(r)),
       )
       .forEach((r) => r.horas.forEach((h) => conjunto.add(h)));
     return conjunto;
@@ -65,9 +67,9 @@ export default function PantallaExplorar() {
   const resultados = useMemo(() => {
     const base = buscarAmbientes(texto, categoria);
     return base
-      .filter((ambiente) => !soloDisponibles || estadoAmbiente(ambiente) === 'disponible')
-      .sort((a, b) => ORDEN_ESTADO[estadoAmbiente(a)] - ORDEN_ESTADO[estadoAmbiente(b)]);
-  }, [texto, categoria, soloDisponibles]);
+      .filter((ambiente) => !soloDisponibles || estadoAmbiente(ambiente, ocupados) === 'disponible')
+      .sort((a, b) => ORDEN_ESTADO[estadoAmbiente(a, ocupados)] - ORDEN_ESTADO[estadoAmbiente(b, ocupados)]);
+  }, [texto, categoria, soloDisponibles, ocupados]);
 
   const limpiarFiltros = () => {
     setTexto('');
@@ -139,7 +141,7 @@ export default function PantallaExplorar() {
         />
       ) : (
         resultados.map((ambiente) => {
-          const libres = libresEnProximosDias(ambiente.id, 3);
+          const libres = libresEnProximosDias(ambiente.id, 3, ocupados);
           const misBloquesHoy = horasReservadasPorMi(ambiente.id, hoyISO());
           return (
             <TarjetaInstalacion
@@ -151,7 +153,7 @@ export default function PantallaExplorar() {
               urlImagen={ambiente.imagen}
               icono={obtenerCategoria(ambiente.categoria).icono}
               deporte={ambiente.deporte}
-              estado={estadoAmbiente(ambiente)}
+              estado={estadoAmbiente(ambiente, ocupados)}
               precio={etiquetaTarifa(ambiente.tarifaPorHora, usuario?.correo)}
               unidadPrecio={esComunidadURP(usuario?.correo) ? '' : ' / hora'}
               nota={misBloquesHoy.size > 0 ? 'Ya reservaste hoy' : `${libres} horarios libres`}

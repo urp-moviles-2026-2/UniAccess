@@ -17,7 +17,7 @@ export const reservaVacia = {
 };
 
 // Lee el store al validar, no una captura antigua al abrir la pantalla.
-export const crearReservaSchema = (obtenerReservas = () => []) => z.object({
+export const crearReservaSchema = (obtenerReservas = () => [], obtenerOcupados = () => []) => z.object({
   ambienteId: z.string({ error: 'Elige un ambiente disponible' }).refine(
     (id) => Boolean(obtenerAmbiente(id)) && !obtenerAmbiente(id).mantenimiento,
     'Elige un ambiente disponible',
@@ -43,6 +43,10 @@ export const crearReservaSchema = (obtenerReservas = () => []) => z.object({
 }).superRefine((datos, ctx) => {
   const ambiente = obtenerAmbiente(datos.ambienteId);
   const reservas = obtenerReservas();
+  const ordenadas = [...datos.horas].sort();
+  if (ordenadas.length > 1 && ordenadas.some((hora, i) => i > 0 && Number(hora.slice(0,2)) !== Number(ordenadas[i-1].slice(0,2))+1)) {
+    ctx.addIssue({ code: 'custom', path: ['horas'], message: 'Selecciona bloques consecutivos' });
+  }
   if (ambiente && datos.personas > ambiente.capacidad) {
     ctx.addIssue({ code: 'custom', path: ['personas'], message: `No superes el aforo de ${ambiente.capacidad} personas` });
   }
@@ -50,9 +54,9 @@ export const crearReservaSchema = (obtenerReservas = () => []) => z.object({
     ctx.addIssue({ code: 'custom', path: ['root', 'limite'], message: 'Ya tienes 3 reservas activas; cancela una para continuar' });
   }
   const cruce = reservas.some((r) => r.ambienteId === datos.ambienteId &&
-    r.fecha === datos.fecha && estadoEfectivo(r) !== 'cancelada' &&
+    r.fecha === datos.fecha && ['pendiente','confirmada'].includes(estadoEfectivo(r)) &&
     r.horas.some((hora) => datos.horas.includes(hora)));
-  if (cruce || datos.horas.some((hora) => !bloqueDisponible(datos.ambienteId, datos.fecha, hora))) {
+  if (cruce || datos.horas.some((hora) => !bloqueDisponible(datos.ambienteId, datos.fecha, hora, obtenerOcupados()))) {
     ctx.addIssue({ code: 'custom', path: ['horas'], message: 'El horario ya no está disponible; vuelve a elegir' });
   }
 });

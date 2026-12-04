@@ -19,9 +19,11 @@ import InsigniaEstado from '../../components/InsigniaEstado';
 import PanelActividad from '../../components/PanelActividad';
 import { useAlertas } from '../../context/AlertasContext';
 import { esComunidadURP } from '../../utils/tarifas';
+import { usePermisoAdmin } from '../../hooks/usePermisoAdmin';
 
 export default function PantallaPerfil() {
   const { usuario } = useSesion();
+  const admin = usePermisoAdmin();
   const { mostrarAlerta } = useAlertas();
   const cerrarSesion = useCerrarSesion();
   const estadisticas = useSelector(selectEstadisticas);
@@ -96,12 +98,16 @@ export default function PantallaPerfil() {
           </View>
           <View style={[styles.tile, shadows.sm]}>
             <Text style={styles.valorTile}>{estadisticas.historial}</Text>
-            <Text style={styles.etiquetaTile}>Cumplidas</Text>
+            <Text style={styles.etiquetaTile}>Finalizadas</Text>
           </View>
         </View>
       </View>
 
       <PanelActividad />
+      {admin.permitido && <View style={styles.seccion}>
+        <BotonPrincipal texto="Panel de administración" icono="shield-checkmark-outline"
+          onPress={() => router.push('/admin')} />
+      </View>}
 
       <View style={styles.seccion}>
         <EncabezadoSeccion titulo="Preferencias" />
@@ -135,6 +141,8 @@ export default function PantallaPerfil() {
             texto="Mis reportes y feedback"
             onPress={() => router.push('/reportes')}
           />
+          <OpcionLista icono="phone-portrait-outline" texto="Reservas de la versión anterior"
+            onPress={() => router.push('/perfil/reservas-locales')} conBorde />
           <OpcionLista
             icono="chatbubble-ellipses-outline"
             texto="Contacto y feedback"

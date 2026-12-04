@@ -1,7 +1,7 @@
 // src/store/reservasSlice.js
 // Slice de Redux Toolkit para la entidad principal: Reservas del CESPAR URP
 import { createSlice, nanoid, createSelector } from '@reduxjs/toolkit';
-import { aISO, sumarDias, horaAMinutos } from '../utils/fechas';
+import { horaAMinutos } from '../utils/fechas';
 import { estadoEfectivo, estaActiva } from '../utils/reservas';
 import { esComunidadURP, tarifaAplicable, calcularImporte } from '../utils/tarifas';
 
@@ -15,60 +15,13 @@ function generarCodigo() {
   return `URP-${sufijo}`;
 }
 
-const hoy = new Date();
-
-// Mínimo 3 datos iniciales para la entidad principal
-const initialState = {
-  items: [
-    {
-      id: 'res-demo-1',
-      codigo: 'URP-8F2K4',
-      ambienteId: 'grass-1',
-      fecha: aISO(sumarDias(hoy, 1)),
-      horas: ['18:00', '19:00'],
-      personas: 14,
-      observaciones: 'Entrenamiento interfacultades de Ingeniería',
-      estado: 'confirmada',
-      creadaEn: new Date(Date.now() - 86400000).toISOString(),
-      monto: 80,
-      motivoCancelacion: null,
-      canceladaEn: null,
-    },
-    {
-      id: 'res-demo-2',
-      codigo: 'URP-3M9X1',
-      ambienteId: 'multi-1',
-      fecha: aISO(sumarDias(hoy, 3)),
-      horas: ['10:00', '11:00'],
-      personas: 35,
-      observaciones: 'Torneo relámpago de vóley y básquet',
-      estado: 'pendiente',
-      creadaEn: new Date(Date.now() - 43200000).toISOString(),
-      monto: 120,
-      motivoCancelacion: null,
-      canceladaEn: null,
-    },
-    {
-      id: 'res-demo-3',
-      codigo: 'URP-5P7L9',
-      ambienteId: 'losa-1',
-      fecha: aISO(sumarDias(hoy, -2)),
-      horas: ['15:00', '16:00'],
-      personas: 10,
-      observaciones: 'Pichanga de confraternidad',
-      estado: 'confirmada',
-      creadaEn: new Date(Date.now() - 259200000).toISOString(),
-      monto: 50,
-      motivoCancelacion: null,
-      canceladaEn: null,
-    },
-  ],
-};
-
 const reservasSlice = createSlice({
   name: 'reservas',
-  initialState,
+  initialState: { items: [] },
   reducers: {
+    recibirReserva(state, action) {
+      state.items = [action.payload, ...state.items.filter((r) => r.id !== action.payload.id)];
+    },
     // Reducer para crear con prepare (genera id único, código URP y fecha ISO)
     agregarReserva: {
       reducer(state, action) {
@@ -136,6 +89,7 @@ const reservasSlice = createSlice({
 });
 
 export const {
+  recibirReserva,
   agregarReserva,
   cambiarEstado,
   cancelarReserva,
@@ -166,7 +120,7 @@ export const selectHorasReservadasPorMi = (ambienteId, fecha) => (state) => {
       (r) =>
         r.ambienteId === ambienteId &&
         r.fecha === fecha &&
-        estadoEfectivo(r) !== 'cancelada',
+        ['pendiente','confirmada'].includes(estadoEfectivo(r)),
     )
     .forEach((r) => {
       r.horas.forEach((h) => conjunto.add(h));

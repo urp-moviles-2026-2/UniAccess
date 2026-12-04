@@ -11,6 +11,7 @@ import { useSelector } from 'react-redux';
 import { colors, fontSize, fontWeight } from '../../theme';
 import { useSesion } from '../../context/SesionContext';
 import { selectReservasActivas } from '../../store/reservasSlice';
+import EstadoReservasRemotas from '../../components/EstadoReservasRemotas';
 
 export default function LayoutTabs() {
   const { usuario, cargando } = useSesion();
@@ -24,7 +25,7 @@ export default function LayoutTabs() {
   if (!usuario) return <Redirect href="/login" />;
 
   return (
-    <Tabs
+    <EstadoReservasRemotas><Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primaryDark,
@@ -94,6 +95,6 @@ export default function LayoutTabs() {
           ),
         }}
       />
-    </Tabs>
+    </Tabs></EstadoReservasRemotas>
   );
 }

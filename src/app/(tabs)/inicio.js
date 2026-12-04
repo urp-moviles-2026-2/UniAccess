@@ -11,6 +11,7 @@ import { selectProximaReserva, selectEstadisticas } from '../../store/reservasSl
 import { AMBIENTES, CATEGORIAS, obtenerAmbiente } from '../../data/ambientes';
 import { HORARIO_ATENCION_CESPAR } from '../../data/usuario';
 import { estadoAmbiente } from '../../utils/disponibilidad';
+import { selectBloquesOcupados } from '../../store/disponibilidadSlice';
 import { formatearFechaCorta, rangoHorario } from '../../utils/fechas';
 import { estadoEfectivo } from '../../utils/reservas';
 import { esComunidadURP, etiquetaTarifa } from '../../utils/tarifas';
@@ -35,6 +36,7 @@ function abrirExplorar(categoria = 'todos') {
 
 export default function PantallaInicio() {
   const { usuario } = useSesion();
+  const ocupados = useSelector(selectBloquesOcupados);
   const { mostrarAlerta } = useAlertas();
   const { width, fontScale } = useWindowDimensions();
   const proximaReserva = useSelector(selectProximaReserva);
@@ -124,7 +126,7 @@ export default function PantallaInicio() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carrusel}>
             {destacados.map((ambiente) => <TarjetaDestacada key={ambiente.id} titulo={ambiente.nombre}
               categoria={ambiente.deporte} ubicacion={ambiente.ubicacion} urlImagen={ambiente.imagen}
-              estado={estadoAmbiente(ambiente)} precio={etiquetaTarifa(ambiente.tarifaPorHora, usuario?.correo)}
+              estado={estadoAmbiente(ambiente, ocupados)} precio={etiquetaTarifa(ambiente.tarifaPorHora, usuario?.correo)}
               unidadPrecio={gratuita ? '' : ' / hora'} onPress={() => router.push(`/ambiente/${ambiente.id}`)} />)}
           </ScrollView>
         </View>

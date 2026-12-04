@@ -81,7 +81,7 @@ export default function TarjetaReserva({
         </View>
       </View>
 
-      {estado === 'cancelada' && Boolean(reserva.motivoCancelacion) && (
+      {['cancelada','rechazada'].includes(estado) && Boolean(reserva.motivoCancelacion) && (
         <Text style={styles.motivo}>Motivo: {reserva.motivoCancelacion}</Text>
       )}
     </View>
@@ -145,6 +145,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.borderSubtle,
     gap: spacing.sm,
+    flexWrap: 'wrap',
   },
   monto: {
     fontSize: fontSize.md,
@@ -158,6 +159,7 @@ const styles = StyleSheet.create({
   },
   acciones: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
   },
   motivo: {

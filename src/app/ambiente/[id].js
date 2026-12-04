@@ -3,12 +3,15 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors, fontSize, fontWeight, radius, spacing, shadows } from '../../theme';
 import { selectReservas } from '../../store/reservasSlice';
+import { selectBloquesOcupados } from '../../store/disponibilidadSlice';
+import { useReservasRemotas } from '../../context/ReservasContext';
+import EstadoReservasRemotas from '../../components/EstadoReservasRemotas';
 import { obtenerAmbiente, obtenerCategoria } from '../../data/ambientes';
 import { bloquesDelDia } from '../../utils/disponibilidad';
 import { generarDias, formatearFechaLarga, rangoHorario, hoyISO } from '../../utils/fechas';
@@ -34,6 +37,8 @@ export default function PantallaAmbiente() {
   const { mostrarAlerta } = useAlertas();
   const { id } = useLocalSearchParams();
   const reservas = useSelector(selectReservas);
+  const ocupados = useSelector(selectBloquesOcupados);
+  const remoto = useReservasRemotas();
 
   const horasReservadasPorMi = (ambienteId, fechaConsulta) => {
     const conjunto = new Set();
@@ -42,7 +47,7 @@ export default function PantallaAmbiente() {
         (r) =>
           r.ambienteId === ambienteId &&
           r.fecha === fechaConsulta &&
-          estadoEfectivo(r) !== 'cancelada',
+          ['pendiente','confirmada'].includes(estadoEfectivo(r)),
       )
       .forEach((r) => r.horas.forEach((h) => conjunto.add(h)));
     return conjunto;
@@ -53,6 +58,9 @@ export default function PantallaAmbiente() {
   const [fecha, setFecha] = useState(hoyISO());
   const [seleccionados, setSeleccionados] = useState([]);
   useFocusEffect(useCallback(() => { setSeleccionados([]); }, []));
+
+  if (!usuario) return <Redirect href="/login" />;
+  if (!remoto.listo) return <EstadoReservasRemotas />;
 
   if (!ambiente) {
     return (
@@ -71,7 +79,7 @@ export default function PantallaAmbiente() {
   }
 
   const categoria = obtenerCategoria(ambiente.categoria);
-  const bloquesBase = bloquesDelDia(ambiente.id, fecha);
+  const bloquesBase = bloquesDelDia(ambiente.id, fecha, ocupados);
   const misReservasDelDia = Array.from(horasReservadasPorMi(ambiente.id, fecha));
 
   // Los bloques que el estudiante ya reservó se marcan como no disponibles
@@ -101,6 +109,10 @@ export default function PantallaAmbiente() {
   };
 
   const continuar = () => {
+    const ordenadas = [...seleccionados].sort();
+    if (ordenadas.some((hora, i) => i > 0 && Number(hora.slice(0,2)) !== Number(ordenadas[i-1].slice(0,2))+1)) {
+      mostrarAlerta('Elige horas consecutivas', 'Selecciona bloques seguidos para reservar un solo horario.'); return;
+    }
     router.push({
       pathname: '/reserva/nueva',
       params: {
@@ -201,6 +213,9 @@ export default function PantallaAmbiente() {
           </View>
 
           <View style={[styles.seccion, enMantenimiento && styles.seccionBloqueada]}>
+            {!!remoto.error && <Aviso tono="error" texto={remoto.error} />}
+            <BotonPrincipal texto="Actualizar horarios" variante="fantasma" tamano="sm"
+              onPress={remoto.refrescar} cargando={remoto.actualizando} />
             <EncabezadoSeccion
               titulo="Bloques de una hora"
               subtitulo={`${libres} de ${bloques.length} bloques disponibles`}
