@@ -66,7 +66,7 @@ test('authSchema: registroSchema valida nombre, contraseña y coincidencia', () 
   // Caso válido
   const valido = registroSchema.safeParse({
     nombre: '  Ana Pérez  ',
-    facultad: 'Facultad de Ingeniería',
+    facultad: 'FACULTAD DE INGENIERÍA INFORMÁTICA',
     carrera: 'Ingeniería Informática',
     correo: 'ana@urp.edu.pe',
     clave: 'claveSegura2026',

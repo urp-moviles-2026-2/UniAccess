@@ -12,7 +12,7 @@ La migración `supabase/migrations/202612030002_feedback.sql` ya se aplicó al p
 
 ## Datos académicos
 
-El registro incluye Facultad y Carrera; son obligatorios para correos del dominio exacto `@urp.edu.pe` y opcionales para visitantes. Se pueden modificar en **Mi perfil → Editar datos académicos**.
+El registro incluye selectores de Facultad y Carrera; son obligatorios para correos del dominio exacto `@urp.edu.pe` y opcionales para visitantes. Primero se elige facultad y después una carrera compatible. Se pueden modificar en **Mi perfil → Editar datos académicos**. El [catálogo académico](catalogo-academico.md) documenta las 20 categorías, los 46 programas y las referencias URP.
 
 Se guardan en los metadatos de la propia cuenta usando `supabase.auth.updateUser`. No se cambia el correo ni la condición URP al editar estos campos. Las cuentas anteriores conservan el valor de `escuela` como carrera cuando existe; no se asigna una facultad inventada. El cambio de metadatos actualiza la sesión y persiste al volver a iniciar sesión.
 

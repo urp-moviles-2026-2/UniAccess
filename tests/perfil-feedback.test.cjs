@@ -17,7 +17,7 @@ function servicio(archivo, dependencias, nombres) {
   return new Function(...Object.keys(dependencias), codigo + `\nreturn {${nombres}};`)(...Object.values(dependencias));
 }
 
-const academicos = { facultad: 'Facultad de Ingeniería', carrera: 'Ingeniería Informática' };
+const academicos = { facultad: 'FACULTAD DE INGENIERÍA INFORMÁTICA', carrera: 'Ingeniería Informática' };
 
 test('registro y perfil: facultad y carrera obligatorias para URP, opcionales para visitantes', () => {
   const base = { nombre: 'Ana Pérez', correo: 'ana@urp.edu.pe', clave: 'claveSegura2026', confirmarClave: 'claveSegura2026' };

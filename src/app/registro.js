@@ -21,6 +21,7 @@ import { useSesion } from '../context/SesionContext';
 import { mensajeDeAuth } from '../services/auth';
 import { registroSchema, registroVacio } from '../schemas/authSchema';
 import FormField from '../components/FormField';
+import DatosAcademicosFields from '../components/DatosAcademicosFields';
 import BotonPrincipal from '../components/BotonPrincipal';
 import Aviso from '../components/Aviso';
 
@@ -30,7 +31,6 @@ export default function PantallaRegistro() {
 
   const correoRef = useRef(null);
   const facultadRef = useRef(null);
-  const carreraRef = useRef(null);
   const claveRef = useRef(null);
   const confirmarClaveRef = useRef(null);
 
@@ -40,6 +40,7 @@ export default function PantallaRegistro() {
     reset,
     setError,
     clearErrors,
+    setValue,
     trigger,
     formState: { isSubmitting, errors },
   } = useForm({
@@ -135,13 +136,8 @@ export default function PantallaRegistro() {
             onSubmitEditing={() => facultadRef.current?.focus()}
           />
 
-          <FormField ref={facultadRef} control={control} trigger={trigger} name="facultad"
-            label="Facultad" placeholder="Ej. Facultad de Ingeniería" icono="school-outline"
-            maxLength={120} returnKeyType="next" onSubmitEditing={() => carreraRef.current?.focus()}
-            ayuda="Si no perteneces a la URP, este dato es opcional." />
-          <FormField ref={carreraRef} control={control} trigger={trigger} name="carrera"
-            label="Carrera" placeholder="Ej. Ingeniería Informática" maxLength={120}
-            returnKeyType="next" onSubmitEditing={() => claveRef.current?.focus()} />
+          <DatosAcademicosFields control={control} setValue={setValue} clearErrors={clearErrors}
+            trigger={trigger} facultadRef={facultadRef} />
 
           <FormField
             ref={claveRef}

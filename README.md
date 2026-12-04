@@ -19,6 +19,8 @@ Las reservas son gratuitas para cuentas con dominio exacto `@urp.edu.pe`; las ta
 
 Mi perfil permite editar Facultad y Carrera y ver el historial privado de incidencias y feedback. Los mensajes de Contacto se guardan en Supabase y las alertas usan el diseño de UniAccess: [perfil, feedback y avisos](docs/perfil-feedback-alertas.md).
 
+Registro y edición comparten selectores dependientes: las 20 opciones de facultad filtran los 46 programas recibidos, incluyendo EPEL y Posgrado. Se puede buscar por nombre o código y se validan las combinaciones antes de guardar: [catálogo académico](docs/catalogo-academico.md).
+
 Se actualizó desde SDK 57 para coincidir con Expo Go del iPhone utilizado en las pruebas del laboratorio. React, React Native y los módulos de Expo se alinean con las versiones recomendadas por SDK 58. `web.output: 'single'` conserva la versión web como SPA, sin introducir renderizado en servidor.
 
 ## LAB-05
