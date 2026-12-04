@@ -30,7 +30,8 @@ export async function registrar({ nombre, correo, clave }) {
     },
   });
   if (error) throw error;
-  return aUsuario(data.user);
+  // Con confirmación de correo activa, Supabase crea la cuenta sin iniciar sesión.
+  return data.session ? aUsuario(data.user) : null;
 }
 
 export async function iniciarSesion(correo, clave) {
@@ -78,6 +79,15 @@ export function mensajeDeAuth(error) {
   }
   if (codigo === 'weak_password' || mensaje.includes('password') && mensaje.includes('weak')) {
     return 'La contraseña es muy débil';
+  }
+  if (codigo === 'email_not_confirmed') {
+    return 'Confirma tu correo con el mensaje que recibiste antes de iniciar sesión';
+  }
+  if (codigo === 'email_address_not_authorized') {
+    return 'No se pudo enviar la confirmación a este correo. Contacta al administrador de UniAccess';
+  }
+  if (codigo === 'over_email_send_rate_limit') {
+    return 'Se alcanzó el límite de correos. Espera un momento antes de intentarlo otra vez';
   }
   if (error?.name === 'AuthRetryableFetchError' || mensaje.includes('fetch') || mensaje.includes('network')) {
     return 'Sin conexión. Revisa tu internet e inténtalo de nuevo';

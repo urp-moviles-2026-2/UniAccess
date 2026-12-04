@@ -1,6 +1,6 @@
 // src/app/registro.js
 // Registro de nuevos estudiantes en UniAccess URP con Supabase Auth (LAB-06)
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -26,6 +26,7 @@ import Aviso from '../components/Aviso';
 
 export default function PantallaRegistro() {
   const { registrar } = useSesion();
+  const [correoPendiente, setCorreoPendiente] = useState('');
 
   const correoRef = useRef(null);
   const claveRef = useRef(null);
@@ -49,14 +50,31 @@ export default function PantallaRegistro() {
   const manejarRegistro = async ({ nombre, correo, clave }) => {
     clearErrors('root');
     try {
-      await registrar({ nombre, correo, clave });
+      const usuarioRegistrado = await registrar({ nombre, correo, clave });
       reset();
-      // Si Supabase inicia sesión inmediatamente, el estado cambiará a 'conSesion'
+      if (!usuarioRegistrado) {
+        setCorreoPendiente(correo);
+        return;
+      }
       router.replace('/(tabs)/inicio');
     } catch (error) {
       setError('root', { message: mensajeDeAuth(error) });
     }
   };
+
+  if (correoPendiente) {
+    return (
+      <SafeAreaView style={styles.area} edges={['top', 'bottom']}>
+        <ScrollView contentContainerStyle={styles.contenido}>
+          <Aviso tono="exito" titulo="Revisa tu correo"
+            texto={`Si el registro es válido, recibirás un mensaje en ${correoPendiente}. Confirma tu dirección desde ese mensaje y vuelve a UniAccess para iniciar sesión. Revisa también la carpeta de spam.`}
+            style={styles.aviso} />
+          <BotonPrincipal texto="Ir a iniciar sesión" icono="log-in-outline"
+            onPress={() => router.replace('/login')} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.area} edges={['top', 'bottom']}>

@@ -11,7 +11,9 @@ npm ci
 npm start
 ```
 
-Abrir el proyecto en Expo Go para **SDK 58** y escanear el QR. PC y teléfono deben poder comunicarse en la misma red. `npm run web` abre la versión web. La cuenta de prueba es código `2022101234` y contraseña `urp2026`; es acceso de demostración, sin autenticación con la universidad.
+Abrir el proyecto en Expo Go para **SDK 58** y escanear el QR. PC y teléfono deben poder comunicarse en la misma red. `npm run web` abre la versión web. Desde LAB-06 el ingreso usa cuentas reales de Supabase: registrarse con correo y contraseña y confirmar el correo antes de entrar. No existe una cuenta de demostración precreada en el nuevo proyecto.
+
+La copia local está vinculada al proyecto Supabase propio `bflgxwatdicmxvbqjasy`. Ver [configuración y límites del correo](docs/supabase-propio.md). Reiniciar Metro con `npx expo start -c` después de cambiar `.env`.
 
 Se actualizó desde SDK 57 para coincidir con Expo Go del iPhone utilizado en las pruebas del laboratorio. React, React Native y los módulos de Expo se alinean con las versiones recomendadas por SDK 58. `web.output: 'single'` conserva la versión web como SPA, sin introducir renderizado en servidor.
 

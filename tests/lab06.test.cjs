@@ -187,3 +187,25 @@ test('Logout completo: vacía el store de Redux sin dejar rastro de reservas pre
   assert.equal(store.getState().reservas.items.length, 0);
   assert.deepEqual(store.getState().reservas.items, []);
 });
+
+test('authService: informa confirmación de correo y límites de envío', () => {
+  assert.match(mensajeDeAuth({ code: 'email_not_confirmed' }), /Confirma tu correo/);
+  assert.match(mensajeDeAuth({ code: 'email_address_not_authorized' }), /administrador/);
+  assert.match(mensajeDeAuth({ code: 'over_email_send_rate_limit' }), /límite de correos/);
+});
+
+test('registro: requiere sesión real antes de devolver usuario autenticado', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const codigo = fs.readFileSync(path.join(__dirname, '../src/services/auth.js'), 'utf8')
+    .replace(/^import .*;\r?\n/gm, '').replace(/export /g, '');
+  const crearRegistro = (resultado) => new Function('supabase', codigo + '\nreturn registrar;')({
+    auth: { signUp: async () => resultado },
+  });
+  const datos = { nombre: 'Prueba', correo: 'prueba@example.invalid', clave: 'claveDePrueba' };
+  const user = { id: 'test-id', email: datos.correo };
+  assert.equal(await crearRegistro({ data: { user, session: null }, error: null })(datos), null);
+  const usuario = await crearRegistro({ data: { user, session: { user } }, error: null })(datos);
+  assert.equal(usuario.id, 'test-id');
+  await assert.rejects(crearRegistro({ data: {}, error: new Error('Sin red') })(datos), /Sin red/);
+});

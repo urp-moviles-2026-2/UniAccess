@@ -54,13 +54,6 @@ export default function PantallaLogin() {
     }
   };
 
-  const rellenarPrueba = () => {
-    reset({
-      correo: 'estudiante@urp.edu.pe',
-      clave: 'urp2026-cespar',
-    });
-  };
-
   return (
     <SafeAreaView style={styles.area} edges={['top', 'bottom']}>
       <KeyboardAvoidingView
@@ -140,13 +133,9 @@ export default function PantallaLogin() {
             </Pressable>
           </View>
 
-          <Pressable
-            disabled={isSubmitting}
-            onPress={rellenarPrueba}
-            style={styles.enlaceDemo}
-          >
-            <Text style={styles.textoEnlaceDemo}>Rellenar datos de prueba</Text>
-          </Pressable>
+          <Text style={styles.avisoCuenta}>
+            Usa una cuenta registrada en UniAccess. Si acabas de registrarte, confirma primero tu correo.
+          </Text>
 
           <View style={[styles.tarjetaInfo, shadows.sm]}>
             <View style={styles.filaInfo}>
@@ -224,15 +213,12 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     color: colors.primary,
   },
-  enlaceDemo: {
-    alignSelf: 'center',
-    paddingVertical: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  textoEnlaceDemo: {
+  avisoCuenta: {
     fontSize: fontSize.xs,
-    color: colors.textMuted,
-    textDecorationLine: 'underline',
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+    lineHeight: 18,
   },
   tarjetaInfo: {
     backgroundColor: colors.surface,

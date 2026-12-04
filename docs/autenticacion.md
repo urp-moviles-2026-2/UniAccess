@@ -1,5 +1,7 @@
 # Autenticación — UniAccess URP
 
+Configuración vigente del proyecto propio: [supabase-propio.md](supabase-propio.md). El esquema reproducible está en `supabase/migrations/202612030001_reportes.sql`.
+
 ## Servicio elegido
 
 **Supabase Auth.** Nuestra aplicación necesita una base de datos relacional para gestionar reservas e incidencias de las áreas deportivas del CESPAR, y Supabase nos provee Postgres, API REST y autenticación en una plataforma unificada. Las políticas de Row Level Security (RLS) permiten que cada estudiante lea y cree únicamente sus propios registros directamente desde la app móvil sin requerir un backend intermediario. El equipo cuenta con experiencia previa en SQL y diseño relacional en cursos de la carrera.
@@ -10,7 +12,7 @@
 
 | Flujo | Pantalla | Qué llama | Resultado |
 |---|---|---|---|
-| **Registro** | `src/app/registro.js` | `registrar({ nombre, correo, clave })` | Crea la cuenta en Supabase Auth, persiste la sesión y pasa el estado a `conSesion`. |
+| **Registro** | `src/app/registro.js` | `registrar({ nombre, correo, clave })` | Crea la cuenta; si el servidor requiere confirmar el correo, muestra el aviso y no abre la navegación protegida. Solo una sesión real activa el estado `conSesion`. |
 | **Login** | `src/app/login.js` | `iniciarSesion(correo, clave)` | Autentica contra Supabase; el listener actualiza `SesionContext` a `conSesion` y redirige a la navegación principal. |
 | **Restaurar sesión** | `src/app/index.js` (Splash) | `escucharSesion(callback)` al montar la app | El SDK recupera los tokens de `expo-secure-store`; el estado pasa de `"cargando"` a `"conSesion"` o `"sinSesion"`. |
 | **Logout** | `src/app/(tabs)/perfil.js` | `useCerrarSesion()` | Cierra sesión en Supabase (`signOut`), vacía el slice de reservas en Redux (`reemplazarTodas([])`) y elimina la persistencia en `AsyncStorage`. Vuelve a `/login`. |
