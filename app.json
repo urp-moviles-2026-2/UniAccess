@@ -27,6 +27,12 @@
     "plugins": [
       "expo-font",
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3e804ca7-084c-42a5-98ce-84591dfdf191"
+      }
+    },
+    "owner": "dav1d963"
   }
 }
