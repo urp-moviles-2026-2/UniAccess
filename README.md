@@ -45,6 +45,12 @@ La rama `lab-05` parte de `lab-04`; no se integra a `main` como parte del labora
 
 La rama `lab-06` parte de `lab-05`; incorpora autenticación real con Supabase Auth, sesión persistente con almacenamiento seguro (`expo-secure-store`), formularios con React Hook Form + Zod, logout con limpieza de Redux/AsyncStorage y protección del recurso `reportes` mediante Row Level Security (RLS) en PostgreSQL.
 
+## Entrega del proyecto final
+
+- [Presentación para revisar en PDF](docs/presentacion/UniAccess-URP-Proyecto-Final.pdf).
+- [Presentación editable en PowerPoint](docs/presentacion/UniAccess-URP-Proyecto-Final.pptx).
+- [Preparación y compilación del APK con EAS Build](docs/apk-eas.md).
+
 ## Verificar
 
 Las pruebas usan el runner integrado de **Node 24 o posterior**, sin instalar otro framework:
