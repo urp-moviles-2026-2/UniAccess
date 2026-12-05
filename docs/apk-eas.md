@@ -3,6 +3,9 @@
 El perfil `preview` de `eas.json` genera un APK instalable para Android mediante
 EAS Build. El identificador de la aplicación es `pe.edu.urp.uniaccess`.
 
+El APK de la versión 1.0.0 ya está generado y descargado. Ver los
+[enlaces del build finalizado y la entrega del proyecto](entrega-final.md).
+
 ## Preparación de la cuenta
 
 Desde la raíz del repositorio, iniciar sesión y vincular el proyecto a la cuenta

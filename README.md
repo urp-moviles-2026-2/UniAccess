@@ -47,6 +47,7 @@ La rama `lab-06` parte de `lab-05`; incorpora autenticación real con Supabase A
 
 ## Entrega del proyecto final
 
+- [Enlaces de entrega: repositorio, APK finalizado en Expo y presentación](docs/entrega-final.md).
 - [Presentación para revisar en PDF](docs/presentacion/UniAccess-URP-Proyecto-Final.pdf).
 - [Presentación editable en PowerPoint](docs/presentacion/UniAccess-URP-Proyecto-Final.pptx).
 - [Preparación y compilación del APK con EAS Build](docs/apk-eas.md).
