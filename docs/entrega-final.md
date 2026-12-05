@@ -4,10 +4,9 @@
 
 1. **Repositorio, rama lab-07:** [UniAccess en GitHub](https://github.com/urp-moviles-2026-2/UniAccess/tree/lab-07).
 2. **APK generado en Expo.dev con EAS Build:** [Compilación Android finalizada](https://expo.dev/accounts/dav1d963/projects/uniaccess-urp/builds/71e96905-8f33-41ed-b1b4-b6b289ff084d).
-3. **Presentación:** [UniAccess URP — Proyecto final, PDF](https://github.com/urp-moviles-2026-2/UniAccess/blob/lab-07/docs/presentacion/UniAccess-URP-Proyecto-Final.pdf).
+3. **Presentación:** adjuntar en la entrega el enlace de Canva del equipo.
 
-También están disponibles la [descarga directa del APK](https://expo.dev/artifacts/eas/CrJYh-bn_X0NjFbtxP1iftBGlsxE40Ifqg-T8ORHT_4.apk)
-y la [presentación editable en PowerPoint](https://github.com/urp-moviles-2026-2/UniAccess/blob/lab-07/docs/presentacion/UniAccess-URP-Proyecto-Final.pptx).
+También está disponible la [descarga directa del APK](https://expo.dev/artifacts/eas/CrJYh-bn_X0NjFbtxP1iftBGlsxE40Ifqg-T8ORHT_4.apk).
 
 ## Comprobación del APK
 
@@ -25,5 +24,4 @@ El archivo pesa **103 512 300 bytes** y su SHA-256 es:
 1bb5ba59114f2d884d4426da12b9f83777d0c47fdbd8fcf4f256b5ee4c54f138
 ```
 
-La presentación tiene 10 diapositivas y está disponible en PDF para revisión y
-PPTX para edición. Para repetir la compilación, consultar [APK con EAS Build](apk-eas.md).
+Para repetir la compilación, consultar [APK con EAS Build](apk-eas.md).
