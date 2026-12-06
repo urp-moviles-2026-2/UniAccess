@@ -25,6 +25,45 @@ Descarga el archivo, ábrelo en tu teléfono Android y sigue los pasos de instal
 6. **Envía y revisa tus solicitudes.** Desde **Mi perfil**, accede a **Contacto y feedback** o a **Mis reportes y feedback** para registrar mensajes e incidencias y consultar su estado y las respuestas del administrador.
 7. **Administra las solicitudes si tienes permiso.** En **Mi perfil → Panel de administración**, las cuentas autorizadas pueden consultar usuarios y reservas, aprobar o rechazar solicitudes y atender incidencias y feedback.
 
+## Capturas de la aplicación final
+
+Capturas de UniAccess en Android, proporcionadas por el equipo. Toca una imagen para verla en tamaño completo.
+
+<table>
+  <tr>
+    <th>Inicio de sesión</th>
+    <th>Inicio y accesos por deporte</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/capturas-finales/01-inicio-sesion.png"><img src="docs/capturas-finales/01-inicio-sesion.png" alt="Login de UniAccess con el logo de la Universidad Ricardo Palma y los campos de correo y contraseña" width="260"></a></td>
+    <td align="center"><a href="docs/capturas-finales/02-inicio.png"><img src="docs/capturas-finales/02-inicio.png" alt="Inicio con acceso para reservar una cancha, próxima reserva, deportes y burbuja de Urpito" width="260"></a></td>
+  </tr>
+  <tr>
+    <th>Exploración de ambientes</th>
+    <th>Selección de horario y tarifa URP</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/capturas-finales/03-explorar-ambientes.png"><img src="docs/capturas-finales/03-explorar-ambientes.png" alt="Explorador de canchas con buscador, filtros por deporte y horarios libres" width="260"></a></td>
+    <td align="center"><a href="docs/capturas-finales/04-horario-tarifa-urp.png"><img src="docs/capturas-finales/04-horario-tarifa-urp.png" alt="Selección del bloque de 18 a 19 horas con tarifa Gratis URP y total de cero soles" width="260"></a></td>
+  </tr>
+  <tr>
+    <th>Reserva confirmada y comprobante QR</th>
+    <th>Asistente IA Urpito</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/capturas-finales/05-reserva-confirmada-qr.png"><img src="docs/capturas-finales/05-reserva-confirmada-qr.png" alt="Comprobante de una reserva confirmada con código QR y detalle del ambiente" width="260"></a></td>
+    <td align="center"><a href="docs/capturas-finales/06-urpito-chat.png"><img src="docs/capturas-finales/06-urpito-chat.png" alt="Chat de Urpito respondiendo sobre las funciones de UniAccess: explorar, reservar, consultar y cancelar reservas, ver el QR y enviar reportes o feedback" width="260"></a></td>
+  </tr>
+  <tr>
+    <th>Perfil y datos académicos</th>
+    <th>Resumen de administración</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/capturas-finales/07-mi-perfil.png"><img src="docs/capturas-finales/07-mi-perfil.png" alt="Perfil con facultad, carrera, edición de datos académicos, estadísticas de reservas e historial personal de reportes y feedback" width="260"></a></td>
+    <td align="center"><a href="docs/capturas-finales/08-panel-administracion.png"><img src="docs/capturas-finales/08-panel-administracion.png" alt="Panel de administración del CESPAR con resumen de reservas activas y solicitudes por aprobar" width="260"></a></td>
+  </tr>
+</table>
+
 ## Ejecutar en desarrollo
 
 Con Node.js y npm disponibles:
