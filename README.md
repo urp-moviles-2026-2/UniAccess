@@ -2,7 +2,30 @@
 
 App de reservas de ambientes deportivos del CESPAR, construida con Expo Router, React Native, Context de sesión, Redux Toolkit y Supabase.
 
-## Ejecutar
+## Problema que resuelve
+
+Reservar una cancha requiere conocer los ambientes disponibles, encontrar un horario libre y conservar un comprobante de la reserva. UniAccess centraliza estas tareas para los ambientes deportivos del CESPAR de la Universidad Ricardo Palma: permite explorar canchas por deporte, consultar horarios y registrar reservas evitando cruces entre usuarios.
+
+La aplicación también permite dar seguimiento a incidencias y feedback, consultar ayuda con el asistente Urpito y gestionar las solicitudes desde un panel de administración. Las reservas son gratuitas para cuentas con dominio `@urp.edu.pe`; a los visitantes se les aplica la tarifa del ambiente.
+
+## Descargar APK para Android
+
+- [Descargar UniAccess URP 1.0.0 (APK)](https://expo.dev/artifacts/eas/CrJYh-bn_X0NjFbtxP1iftBGlsxE40Ifqg-T8ORHT_4.apk).
+- [Ver el build finalizado en Expo.dev con EAS Build](https://expo.dev/accounts/dav1d963/projects/uniaccess-urp/builds/71e96905-8f33-41ed-b1b4-b6b289ff084d).
+
+Descarga el archivo, ábrelo en tu teléfono Android y sigue los pasos de instalación. El APK permite usar la aplicación sin Expo Go.
+
+## Uso de la aplicación
+
+1. **Accede a tu cuenta.** Regístrate con tu correo y contraseña, confirma el correo e inicia sesión. Puedes completar o cambiar tu facultad y carrera desde **Mi perfil → Editar datos académicos**.
+2. **Busca una cancha.** Desde **Inicio** o **Explorar**, elige un deporte, utiliza el buscador y abre el ambiente que te interese.
+3. **Elige el horario.** Selecciona la fecha y los bloques disponibles, completa los datos de la reserva y revisa el importe antes de confirmar la solicitud.
+4. **Consulta tu reserva.** En **Mis reservas**, revisa el estado y abre el detalle. El comprobante QR se habilita cuando la reserva está confirmada; las solicitudes pendientes de aprobación muestran su estado.
+5. **Pregunta a Urpito.** Toca su rostro flotante en **Inicio** para abrir el chat y pregunta, por ejemplo, **«¿Qué puedo hacer en esta app?»**.
+6. **Envía y revisa tus solicitudes.** Desde **Mi perfil**, accede a **Contacto y feedback** o a **Mis reportes y feedback** para registrar mensajes e incidencias y consultar su estado y las respuestas del administrador.
+7. **Administra las solicitudes si tienes permiso.** En **Mi perfil → Panel de administración**, las cuentas autorizadas pueden consultar usuarios y reservas, aprobar o rechazar solicitudes y atender incidencias y feedback.
+
+## Ejecutar en desarrollo
 
 Con Node.js y npm disponibles:
 
